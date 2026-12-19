@@ -1,0 +1,935 @@
+diff --git a/arch/arm64/boot/dts/_template/board.dts b/arch/arm64/boot/dts/_template/board.dts
+index 131ddf7..8e901b2 100644
+--- a/arch/arm64/boot/dts/_template/board.dts
++++ b/arch/arm64/boot/dts/_template/board.dts
+@@ -214,6 +214,8 @@
+ 	// torch {
+ 		// flash = <0x2ee>;             // qcom,flash_led@ee00 (qcom,pm8350c-flash-led) under qcom,pm8350c@2
+ 		// alarm = <0x20a>;             // qcom,temp-alarm@a00 of the same PMIC
++		// channel = <0>;               // led:torch_N, the one Android presets a current on and switches
++		// current-ma = <125>;          //   alone (its switch's mask is only its bit); that current
+ 	// };
+ 
+ 	// The audio DSP, for the feature "adsp".
+diff --git a/arch/arm64/boot/efi.h b/arch/arm64/boot/efi.h
+index 414b2e5..9f48f5a 100644
+--- a/arch/arm64/boot/efi.h
++++ b/arch/arm64/boot/efi.h
+@@ -42,7 +42,9 @@ typedef struct efi_text_output {
+ 
+ enum { EfiLoaderData = 2, EfiConventionalMemory = 7 };
+ enum { AllocateAnyPages = 0, AllocateMaxAddress = 1, AllocateAddress = 2 };
+-enum { ByProtocol = 2 };
++enum { AllHandles = 0, ByProtocol = 2 };
++
++typedef struct efi_device_path efi_device_path;
+ 
+ typedef struct {
+ 	uint32_t type; uint32_t pad; uint64_t phys_start; uint64_t virt_start; uint64_t pages; uint64_t attribute;
+@@ -68,7 +70,9 @@ typedef struct {
+ 	void *get_next_monotonic_count;
+ 	efi_status (EFIAPI *stall)(uint64_t microseconds);
+ 	efi_status (EFIAPI *set_watchdog_timer)(uint64_t timeout, uint64_t code, uint64_t size, char16 *data);
+-	void *connect_controller, *disconnect_controller, *open_protocol, *close_protocol, *open_protocol_information;
++	efi_status (EFIAPI *connect_controller)(efi_handle controller, efi_handle *driver_image,
++	    efi_device_path *remaining_device_path, uint8_t recursive);
++	void *disconnect_controller, *open_protocol, *close_protocol, *open_protocol_information;
+ 	void *protocols_per_handle;
+ 	efi_status (EFIAPI *locate_handle_buffer)(int type, const efi_guid *guid, void *key, uint64_t *count, efi_handle **buf);
+ 	efi_status (EFIAPI *locate_protocol)(const efi_guid *guid, void *registration, void **iface);
+@@ -109,10 +113,10 @@ typedef struct {
+ } efi_system_table;
+ 
+ /* a device path is a list of these, each followed by its data, ending with type 0x7f subtype 0xff */
+-typedef struct {
++struct efi_device_path {
+ 	uint8_t type, subtype;
+ 	uint8_t length[2];                      /* of the whole node, header included, little endian */
+-} efi_device_path;
++};
+ 
+ /* Graphics Output */
+ typedef struct {
+diff --git a/arch/arm64/boot/src/logstore.c b/arch/arm64/boot/src/logstore.c
+index 4c4f0b0..42d61d3 100644
+--- a/arch/arm64/boot/src/logstore.c
++++ b/arch/arm64/boot/src/logstore.c
+@@ -2,6 +2,101 @@
+ /* ------------------------------------------------------------------------ */
+ /* Log persistence: raw write to a GPT partition (phone only)               */
+ 
++static uint64_t log_partition_offset;
++static uint64_t log_partition_bytes;   /* 0: stock PartitionInfo path, bio is the partition itself */
++static efi_block_io *log_bio_cached;
++static uint64_t diag_cache_ran, diag_nall, diag_maxgb, diag_gpt_ok, diag_found, diag_locate_err;
++static uint64_t diag_locate_status, diag_locate2_status, diag_connect_ok, diag_all_handles;
++/* Find logdump by reading GPT directly on each whole-device BlockIO.
++ * OpenDuet on haydn publishes no PartitionInfo protocol, and the whole-LUN
++ * media size need not equal Android's sda size, so neither stock matching
++ * nor exact-size matching works. GPT name matching is the reliable route. */
++static void cache_log_bio(void)
++{
++    static const efi_guid blk_guid = EFI_BLOCK_IO_GUID;
++    static uint8_t buf[4096] __attribute__((aligned(0x2000)));
++    static const char16 want[] = LOG_PARTITION;
++    efi_handle *all; uint64_t nall;
++    diag_cache_ran = 1;
++    if (log_bio_cached != NULL) return;
++    efi_status ls = BS->locate_handle_buffer(ByProtocol, &blk_guid, NULL, &nall, &all);
++    diag_locate_status = ls & ~EFI_ERROR_BIT;
++    if (EFI_ERROR(ls)) {
++        diag_locate_err = 1;
++        /* OpenDuet may not have connected storage drivers: ConnectAll, retry once. */
++        BS->set_watchdog_timer(0, 0, 0, NULL);
++        efi_handle *every; uint64_t nevery = 0;
++        if (!EFI_ERROR(BS->locate_handle_buffer(AllHandles, NULL, NULL, &nevery, &every))) {
++            diag_all_handles = nevery;
++            for (uint64_t i = 0; i < nevery; i++) {
++                if (!EFI_ERROR(BS->connect_controller(every[i], NULL, NULL, 1)))
++                    diag_connect_ok++;
++            }
++            BS->free_pool(every);
++        }
++        ls = BS->locate_handle_buffer(ByProtocol, &blk_guid, NULL, &nall, &all);
++        diag_locate2_status = ls & ~EFI_ERROR_BIT;
++        print("log: BlockIO locate %d, ConnectAll %d/%d ok, retry %d\n",
++            diag_locate_status, diag_connect_ok, diag_all_handles, diag_locate2_status);
++        if (EFI_ERROR(ls)) return;
++        diag_locate_err = 0;
++    }
++    diag_nall = nall;
++    for (uint64_t i = 0; i < nall && log_bio_cached == NULL; i++) {
++        efi_block_io *bio;
++        if (EFI_ERROR(BS->handle_protocol(all[i], &blk_guid, (void **)&bio)) || bio->media == NULL) continue;
++        uint64_t bs = bio->media->block_size;
++        uint64_t bytes = (bio->media->last_block + 1) * bs;
++        if (bytes >> 30 > diag_maxgb) diag_maxgb = bytes >> 30;
++        if (bio->media->logical || bs < 512 || bs > sizeof(buf)) continue;
++        if (EFI_ERROR(bio->read_blocks(bio, bio->media->media_id, 1, bs, buf))) continue;
++        if (memcmp(buf, "EFI PART", 8) != 0) continue;
++        diag_gpt_ok++;
++        uint64_t entries_lba = *(uint64_t *)(buf + 72);
++        uint32_t count = *(uint32_t *)(buf + 80);
++        uint32_t entry_size = *(uint32_t *)(buf + 84);
++        if (count == 0 || count > 512 || entry_size < 128 || entry_size > bs) continue;
++        uint64_t per_block = bs / entry_size;
++        for (uint32_t e = 0; e < count && log_bio_cached == NULL; e++) {
++            if (e % per_block == 0) {
++                if (EFI_ERROR(bio->read_blocks(bio, bio->media->media_id,
++                        entries_lba + e / per_block, bs, buf))) break;
++            }
++            const uint8_t *entry = buf + (e % per_block) * entry_size;
++            uint8_t any = 0;
++            for (unsigned j = 0; j < 16; j++) any |= entry[j];
++            if (any == 0) continue;
++            const char16 *name = (const char16 *)(entry + 56);
++            int match = 1;
++            for (unsigned k = 0; k < sizeof(want) / sizeof(want[0]); k++) {
++                if (name[k] != want[k]) { match = 0; break; }
++            }
++            if (match) {
++                /* haydn logdump unique GUID b3473a25-9fed-2e65-6aa2-93a1667488a2 (EFI byte order).
++                 * Name alone is not enough: other 64MiB partitions exist, and a misparsed
++                 * entry must never become a write target outside logdump. */
++                static const uint8_t want_unique[16] = {
++                    0x25, 0x3a, 0x47, 0xb3, 0xed, 0x9f, 0x65, 0x2e,
++                    0x6a, 0xa2, 0x93, 0xa1, 0x66, 0x74, 0x88, 0xa2
++                };
++                uint64_t first = *(const uint64_t *)(entry + 32);
++                uint64_t last = *(const uint64_t *)(entry + 40);
++                if (memcmp(entry + 16, want_unique, 16) != 0) continue;
++                if (first == 0 || last < first || last > bio->media->last_block) continue;
++                if ((last - first + 1) > ~0ULL / bs) continue;
++                uint64_t part_bytes = (last - first + 1) * bs;
++                /* logdump is 64MiB; refuse anything implausible rather than write wide */
++                if (part_bytes < (4ULL << 20) || part_bytes > (128ULL << 20)) continue;
++                if (first > ~0ULL / bs) continue;
++                log_partition_offset = first * bs;
++                log_partition_bytes = part_bytes;
++                log_bio_cached = bio;
++                diag_found = 1;
++            }
++        }
++    }
++    BS->free_pool(all);
++}
+ static efi_block_io *
+ find_log_partition(void)
+ {
+@@ -11,6 +106,7 @@ find_log_partition(void)
+ 	efi_handle *handles;
+ 	uint64_t count;
+ 
++	if (log_bio_cached != NULL) return log_bio_cached;
+ 	if (EFI_ERROR(BS->locate_handle_buffer(ByProtocol, &part_guid, NULL, &count, &handles))) {
+ 		return NULL;
+ 	}
+@@ -103,6 +199,205 @@ static int hc_log_skips;                /* logs not written this run (said twice
+ static void hc_print_state(const char *when);
+ static void hc_take_back(const char *when);
+ 
++
++static int diag_is_haydn_fb(void)
++{
++    static const efi_guid gop_guid = EFI_GOP_GUID;
++    efi_gop *gop;
++    if (BS == NULL || EFI_ERROR(BS->locate_protocol(&gop_guid, NULL, (void **)&gop)) ||
++        gop->mode == NULL)
++        return 0;
++    return gop->mode->fb_base == 0xdfc00000ULL;
++}
++static void diag_fill(uint32_t color)
++{
++    if (!diag_is_haydn_fb()) return;   /* haydn only; QEMU has no fb there */
++    uint32_t *fb = (uint32_t *)(uintptr_t)0xdfc00000u;
++    for (uint32_t y = 0; y < 2400; y++)
++        for (uint32_t x = 0; x < 1080; x++)
++            fb[y * 1080 + x] = color;
++    for (int i = 0; i < 150; i++) { BS->stall(100000); }
++}
++
++/* ---- Native UFS log write (haydn): OpenDuet publishes no BlockIO at all, so
++ * write logdump through the UFS host controller directly, as the kernel's own
++ * driver does (drivers/board/ufshc.c). Target verified from Android GPT:
++ * LUN 4 (sde), logdump first LBA 498570, 16384 blocks of 4096, unique GUID
++ * f9edeeb9-e03e-820e-a7f9-9d772e6faa80. NOTE: LUN 0 also has a logdump
++ * (GUID b3473a25..., LBA 81920) but /dev/block/by-name/logdump is LUN 4's.
++ * Safety: GPT is read back over UFS first and name+GUID+first+last must match
++ * exactly before any write; writes bounded to the partition; UEFI's transfer
++ * list is restored afterwards. */
++#define NHC_PA        0x1d84000ULL
++#define NHC_CAP 0x00
++#define NHC_IS 0x20
++#define NHC_HCS 0x30
++#define NHC_HCE 0x34
++#define NHC_UTRLBA 0x50
++#define NHC_UTRLBAU 0x54
++#define NHC_UTRLDBR 0x58
++#define NHC_UTRLRSR 0x60
++#define NHC_UTRLCNR 0x64
++#define NLOG_LUN 4
++#define NLOG_FIRST 498570ULL
++#define NLOG_BLOCKS 16384ULL
++static uint8_t nhc_area[0x1000 + 0x800] __attribute__((aligned(0x2000)));
++static uint64_t diag_native_stage, diag_native_ocs, diag_native_hce, diag_native_hcs;
++static uint32_t nhc_rd(uint32_t off) { return *(volatile uint32_t *)(uintptr_t)(NHC_PA + off); }
++static void nhc_wr(uint32_t off, uint32_t v) {
++	__asm__ volatile ("dsb sy" ::: "memory");
++	*(volatile uint32_t *)(uintptr_t)(NHC_PA + off) = v;
++	__asm__ volatile ("dsb sy" ::: "memory");
++}
++static uint64_t nhc_ms_since(uint64_t then) {
++	return (READ_SYSREG(CNTVCT_EL0) - then) * 1000 / READ_SYSREG(CNTFRQ_EL0);
++}
++/* one SCSI command in slot 0 of our list; buf may be NULL for no-data */
++static int nhc_cmd(uint8_t opcode, uint64_t lba, uint32_t blocks, void *buf, int is_write)
++{
++	uint8_t *ucd = nhc_area + 0x1000;
++	uint32_t *utrd = (uint32_t *)nhc_area;
++	uint32_t bytes = blocks * 4096, nprd = 0;
++	uint64_t t;
++	memset(ucd, 0, 0x800);
++	ucd[0] = 0x01;                                  /* COMMAND UPIU */
++	ucd[1] = opcode == 0x2a ? 0x20 : opcode == 0x28 ? 0x40 : 0;
++	ucd[2] = NLOG_LUN;
++	ucd[3] = 0;                                     /* tag = slot */
++	ucd[12] = bytes >> 24; ucd[13] = bytes >> 16; ucd[14] = bytes >> 8; ucd[15] = bytes;
++	ucd[16] = opcode;
++	ucd[18] = lba >> 24; ucd[19] = lba >> 16; ucd[20] = lba >> 8; ucd[21] = lba;
++	ucd[23] = blocks >> 8; ucd[24] = blocks;
++	if (buf != NULL) {
++		for (uint32_t at = 0; at < bytes; at += 256u << 10, nprd++) {
++			uint32_t *prd = (uint32_t *)(ucd + 1024 + 16 * nprd);
++			uint64_t pa = (uint64_t)(uintptr_t)buf + at;
++			uint32_t len = bytes - at < (256u << 10) ? bytes - at : (256u << 10);
++			prd[0] = (uint32_t)pa; prd[1] = (uint32_t)(pa >> 32);
++			prd[2] = 0; prd[3] = len - 1;
++		}
++		if (is_write)
++			clean_dcache((uint64_t)(uintptr_t)buf, (uint64_t)(uintptr_t)buf + bytes);
++	}
++	memset(utrd, 0, 32 * 32);
++	utrd[0] = (1u << 28) | (buf == NULL ? 0 : is_write ? (1u << 25) : (2u << 25));
++	utrd[2] = 0xf;                                  /* OCS invalid until done */
++	utrd[4] = (uint32_t)(uintptr_t)ucd;
++	utrd[5] = (uint32_t)((uint64_t)(uintptr_t)ucd >> 32);
++	utrd[6] = ((512 / 4) << 16) | (512 / 4);
++	utrd[7] = ((1024 / 4) << 16) | nprd;
++	clean_dcache((uint64_t)(uintptr_t)nhc_area, (uint64_t)(uintptr_t)nhc_area + sizeof(nhc_area));
++	__asm__ volatile ("dsb sy" ::: "memory");
++	nhc_wr(NHC_UTRLDBR, 1);
++	for (t = READ_SYSREG(CNTVCT_EL0); (nhc_rd(NHC_UTRLDBR) & 1) && nhc_ms_since(t) < 5000;) {}
++	if (nhc_rd(NHC_UTRLDBR) & 1) { diag_native_ocs = 0xee; return -1; }
++	flush_dcache((uint64_t)(uintptr_t)nhc_area, (uint64_t)(uintptr_t)nhc_area + sizeof(nhc_area));
++	if (buf != NULL && !is_write)
++		flush_dcache((uint64_t)(uintptr_t)buf, (uint64_t)(uintptr_t)buf + bytes);
++	diag_native_ocs = utrd[2] & 0xff;
++	{
++		uint8_t *r = ucd + 512;
++		print("log: native cmd %x lba %d blocks %d: OCS %x resp %x status %x IS %x\n",
++		    opcode, lba, blocks, diag_native_ocs, r[0], r[7], nhc_rd(NHC_IS));
++		if (diag_native_ocs != 0 || (r[0] & 0x3f) != 0x21 || r[6] != 0 || r[7] != 0)
++			return -1;
++		if (buf != NULL && ((r[1] & 0x60) != 0 || (r[12] | r[13] | r[14] | r[15]) != 0))
++			return -1;
++	}
++	return 0;
++}
++static int native_write_log(void)
++{
++	static const uint8_t want_unique[16] = {
++		0xb9, 0xee, 0xed, 0xf9, 0x3e, 0xe0, 0x0e, 0x82,
++		0xa7, 0xf9, 0x9d, 0x77, 0x2e, 0x6f, 0xaa, 0x80
++	};
++	uint32_t uefi_lo, uefi_hi;
++	uint64_t t, len, done;
++	int rc = -1;
++	diag_native_stage = 1;
++	if (!diag_is_haydn_fb()) return -1;
++	diag_native_hce = nhc_rd(NHC_HCE);
++	diag_native_hcs = nhc_rd(NHC_HCS);
++	print("log: native UFS: CAP %x HCE %x HCS %x IS %x list %x:%x RSR %x DBR %x\n",
++	    nhc_rd(NHC_CAP), diag_native_hce, diag_native_hcs, nhc_rd(NHC_IS),
++	    nhc_rd(NHC_UTRLBAU), nhc_rd(NHC_UTRLBA), nhc_rd(NHC_UTRLRSR), nhc_rd(NHC_UTRLDBR));
++	if ((diag_native_hce & 1) == 0) return -1;      /* controller not enabled: no link */
++	diag_native_stage = 2;
++	if (nhc_rd(NHC_UTRLDBR) != 0) return -1;        /* UEFI request in flight */
++	uefi_lo = nhc_rd(NHC_UTRLBA);
++	uefi_hi = nhc_rd(NHC_UTRLBAU);
++	nhc_wr(NHC_UTRLRSR, 0);
++	for (t = READ_SYSREG(CNTVCT_EL0); (nhc_rd(NHC_UTRLRSR) & 1) && nhc_ms_since(t) < 100;) {}
++	if (nhc_rd(NHC_UTRLRSR) & 1) goto out;
++	nhc_wr(NHC_UTRLBA, (uint32_t)(uintptr_t)nhc_area);
++	nhc_wr(NHC_UTRLBAU, (uint32_t)((uint64_t)(uintptr_t)nhc_area >> 32));
++	nhc_wr(NHC_UTRLRSR, 1);
++	for (t = READ_SYSREG(CNTVCT_EL0); nhc_ms_since(t) < 10;) {}
++	/* verify GPT on LUN 4 before writing anything */
++	diag_native_stage = 3;
++	if (nhc_cmd(0x28, 1, 1, block_buffer, 0) != 0) goto out;
++	if (memcmp(block_buffer, "EFI PART", 8) != 0) { diag_native_stage = 4; goto out; }
++	{
++		uint64_t entries_lba = *(uint64_t *)(block_buffer + 72);
++		uint32_t count = *(uint32_t *)(block_buffer + 80);
++		uint32_t esz = *(uint32_t *)(block_buffer + 84);
++		int found = 0;
++		if (entries_lba != 2 || count == 0 || count > 128 || esz != 128) {
++			diag_native_stage = 4; goto out;
++		}
++		if (nhc_cmd(0x28, entries_lba, 4, block_buffer, 0) != 0) goto out;
++		for (uint32_t i = 0; i < count; i++) {
++			const uint8_t *e = block_buffer + i * esz;
++			static const char16 want[] = LOG_PARTITION;
++			int match = 1;
++			for (unsigned k = 0; k < sizeof(want) / sizeof(want[0]); k++)
++				if (((const char16 *)(e + 56))[k] != want[k]) { match = 0; break; }
++			if (!match) continue;
++			if (memcmp(e + 16, want_unique, 16) != 0) continue;
++			if (*(const uint64_t *)(e + 32) != NLOG_FIRST ||
++			    *(const uint64_t *)(e + 40) != NLOG_FIRST + NLOG_BLOCKS - 1)
++				continue;
++			found = 1;
++		}
++		if (!found) { diag_native_stage = 4; goto out; }
++	}
++	print("log: native: GPT verified logdump LUN %d LBA %d blocks %d\n",
++	    NLOG_LUN, NLOG_FIRST, NLOG_BLOCKS);
++	len = (staged_len + 1 + 4095) / 4096 * 4096;
++	if (len == 0 || len > NLOG_BLOCKS * 4096 || len > sizeof(out_buf)) {
++		diag_native_stage = 5; goto out;
++	}
++	diag_native_stage = 5;
++	for (done = 0; done < len;) {
++		uint32_t chunk = len - done > (256u << 10) ? (256u << 10) : (uint32_t)(len - done);
++		if (nhc_cmd(0x2a, NLOG_FIRST + done / 4096, chunk / 4096,
++			    out_buf + done, 1) != 0)
++			goto out;
++		done += chunk;
++	}
++	diag_native_stage = 6;
++	if (nhc_cmd(0x35, 0, 0, NULL, 0) != 0) goto out;   /* SYNCHRONIZE CACHE */
++	diag_native_stage = 7;
++	{
++		uint32_t chunk = len > (256u << 10) ? (256u << 10) : (uint32_t)len;
++		if (nhc_cmd(0x28, NLOG_FIRST, chunk / 4096, block_buffer, 0) != 0)
++			goto out;
++		if (memcmp(block_buffer, out_buf, chunk) != 0) goto out;
++	}
++	diag_native_stage = 8;
++	rc = 0;
++	print("log: native: %d bytes written to logdump, read back the same\n", len);
++out:
++	/* restore UEFI's transfer list */
++	nhc_wr(NHC_UTRLRSR, 0);
++	for (t = READ_SYSREG(CNTVCT_EL0); (nhc_rd(NHC_UTRLRSR) & 1) && nhc_ms_since(t) < 100;) {}
++	nhc_wr(NHC_UTRLBA, uefi_lo);
++	nhc_wr(NHC_UTRLBAU, uefi_hi);
++	nhc_wr(NHC_UTRLRSR, 1);
++	return rc;
++}
++
+ static void
+ write_logs(const char *klog, uint64_t klog_len)
+ {
+@@ -111,6 +406,33 @@ write_logs(const char *klog, uint64_t klog_len)
+ 
+ 	compose_logs(klog, klog_len);
+ 	if (bio == NULL) {
++		if (native_write_log() == 0) {
++			if (klog != NULL) diag_fill(0xFF00FF00u);
++			compose_logs(klog, klog_len);
++			return;
++		}
++		diag_fill(0xFF0000FFu);
++		if (diag_is_haydn_fb()) {
++			uint32_t *fb = (uint32_t *)(uintptr_t)0xdfc00000u;
++			for (uint32_t y = 0; y < 2400; y++)
++				for (uint32_t x = 0; x < 1080; x++) {
++					uint32_t col = 0xFF0000FFu;
++					if (y < 200 && x < diag_nall * 10) col = 0xFFFFFFFFu;
++					else if (y >= 200 && y < 400 && x < diag_maxgb * 4) col = 0xFF00FF00u;
++					else if (y >= 400 && y < 600 && x < diag_gpt_ok * 100) col = 0xFF00FFFFu;
++					else if (y >= 600 && y < 700 && diag_cache_ran) col = 0xFFFF0000u;
++					else if (y >= 700 && y < 800 && diag_locate_err) col = 0xFFFF00FFu;
++					else if (y >= 800 && y < 900 && x < diag_locate_status * 20) col = 0xFFFF8000u;
++					else if (y >= 900 && y < 1000 && x < diag_locate2_status * 20) col = 0xFF8080FFu;
++					else if (y >= 1000 && y < 1100 && x < diag_connect_ok * 2) col = 0xFF808080u;
++					else if (y >= 1100 && y < 1200 && x < diag_all_handles * 2) col = 0xFFFFFF80u;
++					else if (y >= 1200 && y < 1300 && x < diag_native_stage * 100) col = 0xFFFFFFFFu;
++					else if (y >= 1300 && y < 1400 && x < diag_native_ocs * 40) col = 0xFF00FF00u;
++					else if (y >= 1400 && y < 1500 && diag_native_hce) col = 0xFF00FFFFu;
++					fb[y * 1080 + x] = col;
++				}
++			for (int i = 0; i < 300; i++) { BS->stall(100000); }
++		}
+ 		/* No log partition (QEMU): echo the returned kernel log on the console instead. */
+ 		if (klog != NULL) {
+ 			print("\n== KERNEL LOG ==\n");
+@@ -129,8 +451,15 @@ write_logs(const char *klog, uint64_t klog_len)
+ 	 * Nothing past the partition's end: the log is written from its first block, and a logdump smaller than the
+ 	 * log (or a medium that says its blocks are of no size) is not written at all rather than written beyond.
+ 	 */
++	/* Cached whole-LUN bio: bound is logdump's own size, never the whole disk.
++	 * Stock path: bio is the partition, its media size is the bound, offset 0. */
++	uint64_t log_limit = log_partition_bytes != 0 ? log_partition_bytes
++	    : (bio->media->last_block + 1) * bs;
+ 	if (bs == 0 || bio->media->last_block >= ~0ULL / bs ||
+-	    (len = (staged_len + 1 + bs - 1) / bs * bs) > (bio->media->last_block + 1) * bs) {
++	    log_partition_offset % bs != 0 ||
++	    (log_partition_bytes != 0 && log_partition_offset + log_partition_bytes <
++	        log_partition_offset) ||
++	    (len = (staged_len + 1 + bs - 1) / bs * bs) > log_limit) {
+ 		print("log: NOT WRITTEN to logdump: %d bytes, the partition has %d blocks of %d\n", staged_len + 1,
+ 		    bio->media->last_block + 1, bs);
+ 		compose_logs(klog, klog_len);
+@@ -138,6 +467,7 @@ write_logs(const char *klog, uint64_t klog_len)
+ 	}
+ 	/* only through UEFI's own transfer list (see hc_take_back) */
+ 	if (!hc_list_is_uefis()) {
++		diag_fill(0xFFFFFF00u);
+ 		if (hc_log_skips++ < 2) {
+ 			hc_print_state("log not written");
+ 			print("log: NOT WRITTEN to logdump: UEFI's transfer list is not the one in the controller\n");
+@@ -145,7 +475,7 @@ write_logs(const char *klog, uint64_t klog_len)
+ 		compose_logs(klog, klog_len);
+ 		return;
+ 	}
+-	ws = bio->write_blocks(bio, bio->media->media_id, 0, len, out_buf);
++	ws = bio->write_blocks(bio, bio->media->media_id, log_partition_offset / bs, len, out_buf);
+ 
+ 	if (!EFI_ERROR(ws)) {
+ 		/*
+@@ -161,10 +491,11 @@ write_logs(const char *klog, uint64_t klog_len)
+ 		 * the copy the host fetches over USB, not into the partition, which already has the rest.
+ 		 */
+ 		if (len <= sizeof(block_buffer)) {
+-			rs = bio->read_blocks(bio, bio->media->media_id, 0, len, block_buffer);
++			rs = bio->read_blocks(bio, bio->media->media_id, log_partition_offset / bs, len, block_buffer);
+ 			same = !EFI_ERROR(rs) && memcmp(block_buffer, out_buf, len) == 0;
+ 		}
+ 	}
++	diag_fill(EFI_ERROR(ws) ? 0xFF00FFFFu : 0xFF00FF00u);
+ 	print("log: %d bytes written to logdump (%x), flushed (%x), read back %s (%x)\n", len, ws, fs,
+ 	    EFI_ERROR(ws) ? "not tried" : EFI_ERROR(fs) ? "not tried: the flush FAILED" : same ? "the same" : "DIFFERENT", rs);
+ 	compose_logs(klog, klog_len);
+diff --git a/arch/arm64/boot/src/run.c b/arch/arm64/boot/src/run.c
+index 35dae2d..00c3ad9 100644
+--- a/arch/arm64/boot/src/run.c
++++ b/arch/arm64/boot/src/run.c
+@@ -194,6 +194,7 @@ run_kernel(int have_checkpoint, uint64_t checkpoint)
+ 	if (ufs_requested >= 2) {
+ 		block_start();
+ 	}
++	cache_log_bio();
+ 	if (checkpoint == CHECKPOINT_SELFTEST) {
+ 		kernel_mpidr = this_mpidr;
+ 	}
+diff --git a/drivers/board/board.h b/drivers/board/board.h
+index fa7b080..ffc8694 100644
+--- a/drivers/board/board.h
++++ b/drivers/board/board.h
+@@ -336,6 +336,8 @@ struct hakios_board {
+ 	struct {
+ 		uint16_t flash;                 /* the flash LED module */
+ 		uint16_t temp_alarm;            /* that PMIC's temperature alarm, which the driver watches while the light is on */
++		uint8_t channel;                /* which of the module's channels the torch LED is on (Android's led:torch_N) */
++		uint16_t current_ma;            /* Android's torch current on it, in mA (0: 125, the first phone's) */
+ 	} torch;
+ 
+ 	/* the audio DSP (board: adsp { }) */
+diff --git a/drivers/board/fts.c b/drivers/board/fts.c
+index 645b991..b0c438b 100644
+--- a/drivers/board/fts.c
++++ b/drivers/board/fts.c
+@@ -218,6 +218,8 @@ fts_ahb_clock_ready(uint32_t status)
+ 	return !(status & CLOCK_OFF) || (status & (1u << 1));
+ }
+ 
++static uint32_t fts_stage, fts_bitbang;              /* fts_stage=N: stop bring-up after step N (diagnosis on a new board) */
++#define GENI_STAGE(n) do { if (fts_stage == (n)) { printf("fts: stage %u reached, stopping\n", (n)); return "stage reached"; } } while (0)
+ #define GENI_SPI_NAME           "fts"
+ #include "geni_spi.h"               /* the engine's registers, SPI set up, a transfer, a recovery;
+                                          * the engine's clock's rate */
+@@ -471,7 +473,7 @@ fts_power_off(void)
+         return;                         /* (nothing was touched, or it has been done already) */
+     }
+     gpio_output(PIN_RESET, false, PULL_UP, 8);
+-    supply_off(WIRED->analog_supply, &analog_supply_at);
++    if (WIRED->analog_supply != NULL) { supply_off(WIRED->analog_supply, &analog_supply_at); }
+     supply_off(WIRED->io_supply, &io_supply_at);
+     if (dropped != 0) {
+         wr(GCC_VOTE, rd(GCC_VOTE) & ~dropped);
+@@ -487,24 +489,39 @@ fts_power_off(void)
+     printf("fts: powered off: in reset, clock votes %#x dropped, pins as found\n", dropped);
+ }
+ 
++#define FTS_STAGE(n) do { if (fts_stage == (n)) { printf("fts: stage %u reached, stopping\n", (n)); return false; } } while (0)
++
+ static bool
+ fts_bring_up(void)
+ {
+-    printf("fts: serial engine at %#x; reset gpio%u, IRQ gpio%u; supplies %s and %s\n", WIRED->serial_engine, PIN_RESET, PIN_INT,
+-        WIRED->io_supply, WIRED->analog_supply);
++    printf("fts: serial engine at %#x; reset gpio%u, IRQ gpio%u; io supply %s, analog %s gpio%d\n", WIRED->serial_engine, PIN_RESET, PIN_INT,
++        WIRED->io_supply, WIRED->analog_supply ? WIRED->analog_supply : "enable", WIRED->analog_enable);
+     pins_record();
+     gpio_output(PIN_RESET, false, PULL_UP, 8);
+     gpio_configure(PIN_INT, 0, PULL_UP, 8, false);
++    FTS_STAGE(1);
+     fts_sleep_ms(1);
+     if (!supply_on(WIRED->io_supply, 1800, &io_supply_at)) { return false; }
++    FTS_STAGE(2);
+     fts_sleep_ms(1);
+-    if (!supply_on(WIRED->analog_supply, 3300, &analog_supply_at)) { return false; }
++    if (WIRED->analog_supply != NULL) {
++        if (!supply_on(WIRED->analog_supply, 3300, &analog_supply_at)) { return false; }
++    } else {
++        gpio_output((unsigned)WIRED->analog_enable, true, PULL_NONE, 6);
++    }
++    FTS_STAGE(3);
+     fts_sleep_ms(15);
+     const char *problem = "SPI clocks unavailable";
+-    if (clocks_on(spi_hz)) {
++    if (fts_bitbang) {
++        problem = "GPIO SPI forced (fts_bitbang=1)";
++    } else if (clocks_on(spi_hz)) {
++        FTS_STAGE(4);
+         printf("fts: GENI firmware %#x, interface %#x, parameters %#x\n",
+             rd(GENI_FW_REVISION_RO), rd(GENI_IF_DISABLE_RO), rd(SE_HW_PARAM_0));
++        FTS_STAGE(5);
+         problem = geni_spi_init(spi_hz);
++        if (fts_stage >= 50 && problem != NULL) { return false; }
++        FTS_STAGE(6);
+     }
+     if (problem == NULL) {
+         gpio_configure(PIN_DATA0, PIN_FUNCTION_SPI, PULL_NONE, 6, false);
+@@ -515,6 +532,7 @@ fts_bring_up(void)
+         uint32_t divider = (rd(GENI_SER_M_CLK_CFG) >> 4) & 0xfff;
+         printf("fts: source %u Hz, select %u, divider %u, actual SPI %u Hz\n",
+             se_source_hz, se_clock_select, divider, divider ? se_source_hz / divider : 0);
++        FTS_STAGE(7);
+         fts_reset();
+         if (fts_probe()) { return true; }
+     } else {
+@@ -703,8 +721,9 @@ hakios_fts_init(void)
+         printf("fts: disabled: the SoC file does not say where the pins, the clock controller and RPMh are (pins { }, clocks { }, rpmh { })\n");
+         return;
+     }
+-    if (WIRED->serial_engine == 0 || WIRED->io_supply == NULL || WIRED->analog_supply == NULL) {
+-        printf("fts: disabled: the board file does not say how the controller is wired (touch { }, with analog_supply)\n");
++    if (WIRED->serial_engine == 0 || WIRED->io_supply == NULL ||
++        (WIRED->analog_supply == NULL && WIRED->analog_enable < 0)) {
++        printf("fts: disabled: the board file does not say how the controller is wired (touch { }, with analog_supply or analog_enable)\n");
+         return;
+     }
+     /* (a report carries 12 bits of a coordinate: a panel larger than that is one the board file has wrong) */
+@@ -723,6 +742,8 @@ hakios_fts_init(void)
+     PE_parse_boot_argn("touch_flip", &flip, sizeof(flip));
+     PE_parse_boot_argn("fts_trace", &trace, sizeof(trace));
+     PE_parse_boot_argn("fts_spi_hz", &spi_hz, sizeof(spi_hz));
++    PE_parse_boot_argn("fts_stage", &fts_stage, sizeof(fts_stage));
++	PE_parse_boot_argn("fts_bitbang", &fts_bitbang, sizeof(fts_bitbang));
+     if (spi_hz < 1000000 || spi_hz > 12000000) {
+         printf("fts: invalid fts_spi_hz=%u (allowed 1..12 MHz)\n", spi_hz);
+         return;
+diff --git a/drivers/board/geni_spi.h b/drivers/board/geni_spi.h
+index ed67224..a6e5055 100644
+--- a/drivers/board/geni_spi.h
++++ b/drivers/board/geni_spi.h
+@@ -110,17 +110,38 @@ geni_spi_init(uint32_t hz)
+ 	wr(GENI_S_IRQ_CLEAR, 0xffffffff);
+ 	wr(SE_DMA_TX_IRQ_CLR, 0xffffffff);
+ 	wr(SE_DMA_RX_IRQ_CLR, 0xffffffff);
++#ifdef GENI_STAGE
++	GENI_STAGE(51);
++#endif
+ 	wr(GENI_CGC_CTRL, rd(GENI_CGC_CTRL) | 0x7f);
++#ifdef GENI_STAGE
++	GENI_STAGE(511);
++#endif
+ 	wr(SE_DMA_GENERAL_CFG, rd(SE_DMA_GENERAL_CFG) | 0xf);
++#ifdef GENI_STAGE
++	GENI_STAGE(512);
++#endif
+ 	wr(GENI_OUTPUT_CTRL, 0x7f);
++#ifdef GENI_STAGE
++	GENI_STAGE(513);
++#endif
+ 	wr(GENI_FORCE_DEFAULT, 1);
++#ifdef GENI_STAGE
++	GENI_STAGE(514);
++#endif
+ 	wr(GENI_DMA_MODE_EN, rd(GENI_DMA_MODE_EN) & ~1u);
++#ifdef GENI_STAGE
++	GENI_STAGE(52);
++#endif
+ 	wr(GENI_RX_WATERMARK, fifo_depth - 3);
+ 	wr(GENI_RX_RFR_WATERMARK, fifo_depth - 2);
+ 	wr(GENI_TX_WATERMARK, 0);
+ 	/* the status bits we poll follow these enables; the interrupt itself stays masked at the GIC */
+ 	wr(SE_IRQ_EN, rd(SE_IRQ_EN) | 0xf);
+ 	wr(GENI_M_IRQ_EN, rd(GENI_M_IRQ_EN) | 0x7fc0007f);
++#ifdef GENI_STAGE
++	GENI_STAGE(53);
++#endif
+ 
+ 	/* mode 0, chip select 0, 8 bits, most significant first, four bytes in a FIFO word */
+ 	wr(SPI_LOOPBACK, 0);
+@@ -136,10 +157,19 @@ geni_spi_init(uint32_t hz)
+ 	wr(GENI_RX_PACKING_CFG1, 0x000ffefe);
+ 	wr(GENI_BYTE_GRAN, 0);
+ 	wr(SPI_WORD_LEN, 8 - 4);
++#ifdef GENI_STAGE
++	GENI_STAGE(54);
++#endif
+ 
+ 	divider = (se_source_hz + hz - 1) / hz;
+ 	wr(GENI_CLK_SEL, se_clock_select & 7);
++#ifdef GENI_STAGE
++	GENI_STAGE(55);
++#endif
+ 	wr(GENI_SER_M_CLK_CFG, (divider ? divider : 1) << 4 | 1);
++#ifdef GENI_STAGE
++	GENI_STAGE(56);
++#endif
+ 	return NULL;
+ }
+ 
+diff --git a/drivers/board/mdt.h b/drivers/board/mdt.h
+index 84987aa..d9c027e 100644
+--- a/drivers/board/mdt.h
++++ b/drivers/board/mdt.h
+@@ -78,7 +78,8 @@ mdt_apart(uint32_t a, uint32_t a_size, uint32_t b, uint32_t b_size)
+ 
+ /*
+  * Is the header file the ELF header, the table and the block of hashes, and nothing else: one segment of hashes
+- * and only one, of some bytes, whose place in the file is right after the table, and the file ending with it?
++ * and only one, of some bytes, right after the table in the file and the file ending with it? Its ELF offset
++ * may be padded past the table (haydn's adsp.mdt: table ends at 916, hashes' offset 0x1000, file 8780 bytes).
+  * `hashes': its size, or 0.
+  */
+ static inline bool
+@@ -95,7 +96,7 @@ mdt_header_whole(const uint8_t *header, uint32_t count, uint64_t size, uint32_t
+ 		}
+ 	}
+ 	*hashes = seen == 1 ? found.file_size : 0;
+-	return seen == 1 && found.file_size != 0 && found.offset == MDT_ELF_HEADER + (uint64_t)MDT_SEGMENT * count &&
++	return seen == 1 && found.file_size != 0 && found.offset >= MDT_ELF_HEADER + (uint64_t)MDT_SEGMENT * count &&
+ 	       MDT_ELF_HEADER + (uint64_t)MDT_SEGMENT * count + found.file_size == size;
+ }
+ 
+diff --git a/drivers/board/torch.c b/drivers/board/torch.c
+index 5c429dc..7ca66ab 100644
+--- a/drivers/board/torch.c
++++ b/drivers/board/torch.c
+@@ -6,13 +6,18 @@
+  * what Android does when its own flashlight is switched on (its LED class devices read, nothing
+  * written by us):
+  *
+- *   Android's torch    led:torch_0 at 125 mA through led:switch_0 (channel 0 alone), current
+- *                      resolution 12.5 mA ("qcom,ires-ua" 12500): IRESOLUTION bit 0 clear, ITARGET
+- *                      code round(125 / 12.5) - 1 = 9; the module enabled (0x46 = 0x80), then the
+- *                      channel (0x4e bit 0). Off in the reverse order, ITARGET back to 0. The
+- *                      torch has no safety timer (its bit is kept clear, as the driver keeps it)
+- *   at Android's probe channel 0's strobe is the software's (0x4a: bits 6:4 and 2 clear) and its
+- *                      safety timer off (0x3e bit 7 clear)
++ *   Android's torch    led:torch_N at the board's current through the switch whose mask is
++ *                      channel N alone, current resolution 12.5 mA ("qcom,ires-ua" 12500):
++ *                      IRESOLUTION bit N clear, ITARGET code round(current / 12.5) - 1; the module
++ *                      enabled (0x46 = 0x80), then the channel (0x4e bit N). Off in the reverse
++ *                      order, ITARGET back to 0. The torch has no safety timer (its bit is kept
++ *                      clear, as the driver keeps it). Which channel and current are the board's
++ *                      torch { }: the first phone's torch_0 at 125 mA (code 9); haydn's torch_1,
++ *                      preset to 130 mA in Android (led:switch_1, mask 2; its channel 0 is half
++ *                      of a symmetry pair, mask 9 with channel 3, and alone it faults: status1
++ *                      0x02, RT status 0x49, never ramped up, measured 2026-12-19)
++ *   at Android's probe the channel's strobe is the software's (0x4a + N: bits 6:4 and 2 clear)
++ *                      and its safety timer off (0x3e + N bit 7 clear)
+  *
+  * Writing to a PMIC is not like writing anywhere else: the PMICs make the phone's supplies. So
+  * every write goes through one function that takes only this module's registers above (the
+@@ -37,7 +42,7 @@
+  *              then off, every write read back
+  *   torch=3    ... no light at the start; the light for Darwin until the run ends: /dev/hakios-torch
+  *              takes a level of 0 to 1000 (a 32-bit number; thousandths of Android's current, 0
+- *              off) and the module is set to it -- never above Android's 125 mA; a read gives
++ *              off) and the module is set to it -- never above Android's current; a read gives
+  *              what is lit now
+  *
+  * Limits, whatever asks: Android's current at most; with the boot-arg torch_max_s=N (1 to 3600),
+@@ -207,11 +212,11 @@ spmi_read_once(const struct peripheral *p, uint8_t reg, uint8_t *bytes, uint32_t
+ #define  STATUS2_VPH_LOW        0x01            /* the supply drooped */
+ #define FLASH_INT_RT_STS        0x10
+ #define  RT_STS_FAULT           0x01            /* open, short, or its supply not ready */
+-#define FLASH_SAFETY_TIMER0     0x3e            /* [7] on */
+-#define FLASH_ITARGET0          0x42            /* [6:0]: (code + 1) x the resolution */
++#define FLASH_SAFETY_TIMER0     0x3e            /* + channel: [7] on */
++#define FLASH_ITARGET0          0x42            /* + channel: [6:0]: (code + 1) x the resolution */
+ #define FLASH_MODULE_EN         0x46            /* [7] */
+ #define FLASH_IRESOLUTION       0x49            /* a bit per channel: 0 12.5 mA, 1 5 mA */
+-#define FLASH_STROBE_CTRL0      0x4a            /* [6:4] hardware strobe's kind, [2] hardware strobe */
++#define FLASH_STROBE_CTRL0      0x4a            /* + channel: [6:4] hardware strobe's kind, [2] hardware strobe */
+ #define FLASH_EN_LED_CTRL       0x4e            /* a bit per channel */
+ #define FLASH_OTST2_CFG1        0x78
+ #define FLASH_OTST1_CFG1        0x7a
+@@ -219,15 +224,22 @@ spmi_read_once(const struct peripheral *p, uint8_t reg, uint8_t *bytes, uint32_t
+ #define ALARM_SUBTYPE           0x05            /* 0x08: the first generation, 0x09 the second */
+ #define ALARM_STATUS            0x08            /* the over-temperature stage: [1:0] (first generation) or [6:4] */
+ 
+-#define ANDROID_TORCH_MA        125             /* led:torch_0 while Android's flashlight is on */
+ #define IRES_UA                 12500           /* its resolution ("qcom,ires-ua") */
+-#define ANDROID_ITARGET         9               /* round(125000 / 12500) - 1: the most ever written */
++
++/* the board's torch { }: which channel the LED is on, and Android's current on it */
++static uint8_t chan;
++static uint32_t torch_ma = 125;                 /* the first phone's, where the board names none */
++static uint32_t torch_code = 9;                 /* round(torch_ma * 1000 / IRES_UA) - 1: the most ever written */
+ #define WARM_BATTERY_C          48              /* the light forbidden from here (Android: 48 C, thermal-normal.conf) */
+ #define COOLED_BATTERY_C        46              /* ... until it is at this again (Android: 46 C) */
+ 
+-static const uint8_t writable_regs[] = {
+-	FLASH_SAFETY_TIMER0, FLASH_ITARGET0, FLASH_MODULE_EN, FLASH_IRESOLUTION, FLASH_STROBE_CTRL0, FLASH_EN_LED_CTRL,
+-};
++/* the six registers that may be written: the module's three, and this channel's three */
++static bool
++writable_reg(uint8_t reg)
++{
++	return reg == FLASH_MODULE_EN || reg == FLASH_IRESOLUTION || reg == FLASH_EN_LED_CTRL ||
++	    reg == FLASH_SAFETY_TIMER0 + chan || reg == FLASH_ITARGET0 + chan || reg == FLASH_STROBE_CTRL0 + chan;
++}
+ 
+ static void
+ give_up(const char *why)
+@@ -264,11 +276,7 @@ put(uint8_t reg, uint8_t value)
+ {
+ 	const char *problem;
+ 	uint8_t back = 0xff;
+-	bool allowed = false;
+-
+-	for (size_t i = 0; i < sizeof(writable_regs); i++) {
+-		allowed |= writable_regs[i] == reg;
+-	}
++	bool allowed = writable_reg(reg);
+ 	if (broken || !allowed || !flash.writable || flash.write == 0 || flash.id == 0) {
+ 		give_up(allowed ? "a write that may not be made" : "a register that is not to be written");
+ 		return false;
+@@ -442,7 +450,7 @@ static bool configured, lit;
+ static bool
+ configure(void)
+ {
+-	if (!configured && put_bits(FLASH_STROBE_CTRL0, 0x74, 0x00) && put_bits(FLASH_SAFETY_TIMER0, 0x80, 0x00)) {
++	if (!configured && put_bits(FLASH_STROBE_CTRL0 + chan, 0x74, 0x00) && put_bits(FLASH_SAFETY_TIMER0 + chan, 0x80, 0x00)) {
+ 		configured = true;
+ 	}
+ 	return configured;
+@@ -452,22 +460,22 @@ configure(void)
+ static bool
+ light(uint32_t permille)
+ {
+-	uint32_t ua = ANDROID_TORCH_MA * 1000 * permille / 1000, code;
++	uint32_t ua = torch_ma * 1000 * permille / 1000, code;
+ 	const char *why;
+ 
+ 	if (ua < IRES_UA) {
+ 		ua = IRES_UA;           /* (the driver's least: one step) */
+ 	}
+ 	code = (ua + IRES_UA / 2) / IRES_UA - 1;
+-	if (code > ANDROID_ITARGET) {
+-		code = ANDROID_ITARGET;
++	if (code > torch_code) {
++		code = torch_code;
+ 	}
+ 	if (!lit && (why = trouble()) != NULL) {
+ 		note("not lit: %s", why);
+ 		give_up("trouble before the light");
+ 		return false;
+ 	}
+-	if (!configure() || !put_bits(FLASH_IRESOLUTION, 0x01, 0x00) || !put_bits(FLASH_ITARGET0, 0x7f, (uint8_t)code)) {
++	if (!configure() || !put_bits(FLASH_IRESOLUTION, 1 << chan, 0x00) || !put_bits(FLASH_ITARGET0 + chan, 0x7f, (uint8_t)code)) {
+ 		return false;
+ 	}
+ 	if (!lit) {
+@@ -476,7 +484,7 @@ light(uint32_t permille)
+ 		 * it lit all the same, and whatever ends this (the service, the run's end) switches it off only if lit is set.
+ 		 */
+ 		lit = true;
+-		if (!put(FLASH_MODULE_EN, 0x80) || !put_bits(FLASH_EN_LED_CTRL, 0x01, 0x01)) {
++		if (!put(FLASH_MODULE_EN, 0x80) || !put_bits(FLASH_EN_LED_CTRL, 1 << chan, 1 << chan)) {
+ 			return false;
+ 		}
+ 	}
+@@ -510,7 +518,7 @@ dark(void)
+ 		written = put_off(FLASH_EN_LED_CTRL) & written;
+ 		module = channels = 0xff;
+ 		off = get(&flash, FLASH_MODULE_EN, &module) && get(&flash, FLASH_EN_LED_CTRL, &channels) && (module & 0x80) == 0 &&
+-		    (channels & 0x01) == 0;
++		    (channels & (1 << chan)) == 0;
+ 	}
+ 	if (!off) {
+ 		note("THE LIGHT IS NOT SEEN TO GO OUT after %d tries: enable 0x%02x, channels 0x%02x", DARK_TRIES, module, channels);
+@@ -520,7 +528,7 @@ dark(void)
+ 		written = false;
+ 	}
+ 	broken = false;
+-	ok = put_bits(FLASH_ITARGET0, 0x7f, 0x00) && put_bits(FLASH_SAFETY_TIMER0, 0x80, 0x00) && off && written;
++	ok = put_bits(FLASH_ITARGET0 + chan, 0x7f, 0x00) && put_bits(FLASH_SAFETY_TIMER0 + chan, 0x80, 0x00) && off && written;
+ 	broken = was_broken || !ok;
+ 	lit = lit && !off;
+ 	return ok;
+@@ -602,7 +610,7 @@ serve(void)
+ 		return;
+ 	}
+ 	say("torch: THE LIGHT IS DARWIN'S (/dev/hakios-torch) from here on, until the run ends: at most Android's %u mA, %u s at a "
+-	    "time (0: no limit)\n", ANDROID_TORCH_MA, max_secs);
++	    "time (0: no limit)\n", torch_ma, max_secs);
+ 	while (!broken) {
+ 		uint32_t want = wanted;
+ 		uint64_t now = now_ms();
+@@ -739,8 +747,8 @@ torch_thread(__unused void *parameter, __unused wait_result_t result)
+ 
+ 		PE_parse_boot_argn("torch_secs", &secs, sizeof(secs));
+ 		secs = secs < 1 ? 1 : max_secs != 0 && secs > max_secs ? max_secs : secs > 120 ? 120 : secs;
+-		say("torch: the light ON at Android's %u mA (ITARGET %u, 12.5 mA steps) for %u s\n", ANDROID_TORCH_MA, ANDROID_ITARGET,
+-		    secs);
++		say("torch: the light ON at Android's %u mA on channel %u (ITARGET %u, 12.5 mA steps) for %u s\n", torch_ma, chan,
++		    torch_code, secs);
+ 		if ((why = too_warm()) != NULL) {
+ 			note("not lit: %s", why);
+ 		} else if (light(1000)) {
+@@ -751,7 +759,7 @@ torch_thread(__unused void *parameter, __unused wait_result_t result)
+ 			(void)get(&flash, FLASH_STATUS1, &s1);
+ 			(void)get(&flash, FLASH_STATUS2, &s2);
+ 			note("lit at Android's %u mA; 50 ms on: interrupt status %#x (%s), channels %#x, temperature and supply %#x",
+-			    ANDROID_TORCH_MA, rt, (rt & 0x10) ? "ramped up" : "NOT ramped up", s1, s2);
++			    torch_ma, rt, (rt & 0x10) ? "ramped up" : "NOT ramped up", s1, s2);
+ 			show_registers();
+ 			for (until = now_ms() + secs * 1000ull; now_ms() < until && (why = trouble()) == NULL && (why = too_warm()) == NULL;) {
+ 				wait_ms(100);
+@@ -801,6 +809,16 @@ hakios_torch_init(void)
+ 	}
+ 	flash.id = hakios_board()->torch.flash;
+ 	alarm.id = hakios_board()->torch.temp_alarm;
++	chan = hakios_board()->torch.channel;
++	if (chan > 3) {
++		say("torch: disabled: the board's torch { } names channel %u, and the module has four\n", chan);
++		level = 0;
++		return;
++	}
++	if (hakios_board()->torch.current_ma != 0) {
++		torch_ma = hakios_board()->torch.current_ma > 500 ? 500 : hakios_board()->torch.current_ma;
++		torch_code = (torch_ma * 1000 + IRES_UA / 2) / IRES_UA - 1;
++	}
+ 	level = level > 3 ? 3 : level;
+ 	if (kernel_thread_start(torch_thread, NULL, &thread) == KERN_SUCCESS) {
+ 		thread_deallocate(thread);
+@@ -830,7 +848,7 @@ hakios_torch_quiesce(void)
+ 	}
+ 	(void)spmi_read(&flash, FLASH_MODULE_EN, &module, 1);
+ 	(void)spmi_read(&flash, FLASH_EN_LED_CTRL, &channels, 1);
+-	(void)spmi_read(&flash, FLASH_ITARGET0, &target, 1);
++	(void)spmi_read(&flash, FLASH_ITARGET0 + chan, &target, 1);
+ 	say("torch: at the run's end the module reads: enable 0x%02x, channels 0x%02x, target 0x%02x%s\n", module, channels, target,
+-	    module == 0 && (channels & 0x01) == 0 && target == 0 ? " (dark)" : " (NOT DARK)");
++	    module == 0 && (channels & (1 << chan)) == 0 && target == 0 ? " (dark)" : " (NOT DARK)");
+ }
+diff --git a/tools/boards.py b/tools/boards.py
+index dce5311..56c5784 100755
+--- a/tools/boards.py
++++ b/tools/boards.py
+@@ -132,7 +132,7 @@ BOARD_SCHEMA = {
+                   'min': (int, False), 'max': (int, False), 'restore': (int, False), 'bytes': (int, False),
+                   'byte_order': (('msb-first', 'lsb-first'), False)},
+     'thermal': {'floor_mhz': ([int], False)},
+-    'torch': {'flash': (int, True), 'alarm': (int, True)},
++    'torch': {'flash': (int, True), 'alarm': (int, True), 'channel': (int, False), 'current_ma': (int, False)},
+     'haptic': {'sda': (int, True), 'scl': (int, True), 'reset': (int, True), 'interrupt': (int, True),
+                'f0_calibration': (int, True)},
+     'imu': {'sda': (int, True), 'scl': (int, True), 'interrupt': (int, True), 'address': (int, True),
+@@ -232,7 +232,7 @@ FEATURE_NEEDS_OF_BOARD = {'bluetooth-wcn-uart': 'bluetooth', 'gpu-a660': 'gpu',
+                           'touch-ft3658u': 'touch', 'touch-ft5x06': 'touch_i2c', 'camera-sm7325': 'camera', 'imu-lsm6dso': 'imu',
+                           'imu-bmi160': 'imu', 'bluetooth-wcn6750': 'bt_wcn6750'}
+ # ... and what a controller's driver uses of [touch] beyond what every one needs
+-TOUCH_NEEDS = {'touch-goodix': ('analog_enable', 'vendor_pins', 'coordinates'), 'touch-ft3658u': ('analog_supply',)}
++TOUCH_NEEDS = {'touch-goodix': ('analog_enable', 'vendor_pins', 'coordinates'), 'touch-ft3658u': ()}  # analog_supply or analog_enable (fts.c)
+ # the touch controllers' drivers, each a feature: a board has one controller (board/drivers.c starts one)
+ TOUCH_CHIPS = ('touch-goodix', 'touch-ft3658u', 'touch-ft5x06')
+ # what a chip of the FT5x06 family can say (board/ft5x06_report.h): so many fingers, coordinates of 12 bits; and the
+@@ -774,6 +774,12 @@ def load(problems=None):
+                 if not 0 < torch[key] <= 0xfff or torch[key] & 0xff == 0:
+                     problems.add(f'{rel} [torch]', f'{key} = {torch[key]:#x}: SPMI slave << 8 | the high byte of the '
+                                  "peripheral's registers (0x2ee: slave 2, registers 0xee00)")
++            if not 0 <= torch.get('channel', 0) <= 3:
++                problems.add(f'{rel} [torch]', f"channel = {torch['channel']}: the module's four channels are 0 to 3 "
++                             "(Android's led:torch_N and the switch whose mask has only its bit)")
++            if not 0 <= torch.get('current_ma', 0) <= 500:
++                problems.add(f'{rel} [torch]', f"current_ma = {torch['current_ma']}: Android's torch current, at most the "
++                             "torch node's 500 mA")
+         keys = data.get('buttons')
+         if keys is not None:
+             for key in ('pon', 'volume_up'):
+@@ -1136,7 +1142,8 @@ def table_text(socs, boards):
+                        f'.sound_function = {amps["sound_function"]}, .tdm = {amps.get("tdm", 0)} }},')
+         torch = board.get('torch')
+         if torch:
+-            out.append(f'\t\t.torch = {{ .flash = {torch["flash"]:#05x}, .temp_alarm = {torch["alarm"]:#05x} }},')
++            out.append(f'\t\t.torch = {{ .flash = {torch["flash"]:#05x}, .temp_alarm = {torch["alarm"]:#05x}, '
++                       f'.channel = {torch.get("channel", 0)}, .current_ma = {torch.get("current_ma", 0)} }},')
+         adsp = board.get('adsp')
+         if adsp:
+             out.append(f'\t\t.adsp = {{ .firmware = {c_string(adsp["firmware"])}, .memory = {adsp["memory"]:#010x}, '
+diff --git a/tools/devicetree.py b/tools/devicetree.py
+index 927d914..2db9656 100644
+--- a/tools/devicetree.py
++++ b/tools/devicetree.py
+@@ -349,7 +349,11 @@ def from_dts(text, panel=None):
+             soc.setdefault('clocks', {})['dispcc'] = unit_address(node)
+         if any(re.fullmatch(r'qcom,.*-gcc(-.*)?|qcom,gcc-.*', c) for c in compatible) and unit_address(node):
+             soc.setdefault('clocks', {})['gcc'] = unit_address(node)
+-        if any(re.fullmatch(r'qcom,.*-pinctrl|qcom,.*-tlmm', c) for c in compatible) and 'gpio-controller' in node.props:
++        # the SoC's own pins, not a subsystem's (the audio LPI's qcom,lpi-pinctrl, the codec's
++        # qcom,msm-cdc-pinctrl: those come later in the tree and would overwrite the TLMM)
++        if any(re.fullmatch(r'qcom,.*-pinctrl|qcom,.*-tlmm', c) and
++               c not in ('qcom,lpi-pinctrl', 'qcom,msm-cdc-pinctrl') for c in compatible) \
++                and 'gpio-controller' in node.props:
+             reg = cells(node.props.get('reg'))
+             if len(reg) in (2, 4):              # one cell an address, or two
+                 base, size = (reg[0], reg[1]) if len(reg) == 2 else (reg[0] << 32 | reg[1], reg[2] << 32 | reg[3])

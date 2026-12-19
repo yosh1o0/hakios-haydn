@@ -1,0 +1,22 @@
+diff --git a/osfmk/kern/recount.c b/osfmk/kern/recount.c
+index ea2e2c0..bb0154c 100644
+--- a/osfmk/kern/recount.c
++++ b/osfmk/kern/recount.c
+@@ -160,7 +160,16 @@ recount_startup(void)
+ 	for (unsigned int i = 0; i < cpu_count; i++) {
+ 		cpu_kind_bits |= 1 << _topo_cpu_kinds[i];
+ 	}
+-	_recount_cpu_kind_count = __builtin_popcount(cpu_kind_bits);
++	/*
++	 * Track index is the raw kind enum, so the count must cover
++	 * the highest kind present, not the number of kinds present.
++	 * With a single efficiency CPU (bits=0b10) popcount gave 1 and
++	 * CPU_KIND updates wrote tracks[1] into the neighbouring zone
++	 * element. Upstream assumes a performance CPU is always
++	 * present, making popcount == highest+1.
++	 */
++	_recount_cpu_kind_count = cpu_kind_bits ?
++	    32 - __builtin_clz(cpu_kind_bits) : 1;
+ 	assertf(_recount_cpu_kind_count <= RECOUNT_CPU_KIND_COUNT,
+ 	    "detected number of CPU kinds (%u) greater-than expected (%u), from bits 0x%x",
+ 	    _recount_cpu_kind_count, RECOUNT_CPU_KIND_COUNT, cpu_kind_bits);

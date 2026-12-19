@@ -37,7 +37,7 @@ Not yet / known gaps:
 - [ ] Speaker / mic / sensors / wifi / bt / camera / modem: not started
       (ADSP now unlocks the audio + sensors line)
 
-## Bugs found & fixed along the way (patches local, not yet submitted)
+## Bugs found & fixed along the way (patches in [`patches/`](patches/README.md), not yet submitted upstream)
 
 1. **recount zone overflow (kernel panic)** — `osfmk/kern/recount.c`:
    `_recount_cpu_kind_count` used `popcount(cpu_kind_bits)`. With a single
@@ -83,7 +83,7 @@ Not yet / known gaps:
    base.
 
 Local diff so far: 11 files in hakios-xnu-kernel (+476/−55) plus the 1-file
-recount fix in the xnu tree. haydn `board.dts`/`soc.dtsi` are gitignored locally.
+recount fix in the xnu tree. haydn `board.dts`/`soc.dtsi` are gitignored upstream; copies are in [`device/haydn/`](device/haydn/).
 
 ## Next
 
@@ -93,3 +93,17 @@ recount fix in the xnu tree. haydn `board.dts`/`soc.dtsi` are gitignored locally
 - Package the fixes above as upstreamable patches / device repo
 
 Happy to split any of these into PRs if wanted.
+
+## Files in this repo
+
+- [`patches/`](patches/README.md) — the two local patches (xnu recount fix;
+  hakios-xnu-kernel haydn bring-up, 11 files)
+- [`device/haydn/`](device/haydn/) — `board.dts`, `soc.dtsi`, device README
+  (gitignored upstream, copied here)
+- [`logs/`](logs/README.md) — boot logs proving each verified step above
+
+## References
+
+- Kernel / drivers: <https://github.com/oosexgang/hakios-xnu-kernel>
+- Boot chain / OpenCore packaging: <https://github.com/oosexgang/xnu-opencore>
+- Porting guide: <https://hackios-web.vercel.app/zh/guide/your-device>

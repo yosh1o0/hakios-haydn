@@ -1,0 +1,577 @@
++--------------------------------------------------+
+|  HakiOS                                          |
++--------------------------------------------------+
+  Open XNU boot environment  /  POCO X5 Pro
+
+XNULOADER v3  |  UEFI recovery
+CurrentEL=1 MIDR=412fd050 MMFR0=101122 CNTFRQ=19200000 image=37f060000
+display 1080 x 2400 at dfc00000
+platform haydn
+watchdog: status ret=0 ctl=0 since_pet=51ca; set_time=0 enable=0 pet=0
+payload entry 'loader.efi' size 16800
+payload entry 'kernel' size 128a528
+payload entry 'ramdisk' size 400000
+payload entry 'cmdline' size c9
+kernel va fffffff007004000..fffffff00872e528 entry fffffff00756e4a8
+largest free block f4000000 size 28a000000
+phys window f4000000 size 1f0000000, claim status 0
+low DMA memory e8000000
+kernel loaded at pa f7004000..f8730000
+pac: the kernel has no __DATA,__pac_keys section: no keys, nothing to sign
+ramdisk at pa f8730000 size 400000
+log: BlockIO locate 14, ConnectAll 0/0 ok, retry 14
+return slot patched at f756f7f0, checkpoint 0
+identity: serial number <redacted>, ECID <redacted> (a random one: another device at every boot; identity= keeps one, tools/identity.py)
+cores for the kernel, in the order it takes them: 0 100 200 300 400 500 600 700
+device tree f8b30000 len 3e84, boot_args f8b40000, top f8b44000
+cmdline: debug=0x8 lowdma=0xe8000000 lowdma_mb=128 hv_wdt_pet=1 -v cpus=1 console_screen=1 console_scale=1 rtc=0 touchscreen=1 fts_trace=1 fts_spi_hz=6000000 fts_bitbang=1 buttons=1 launchd_unsecure_cache=1 thermal=0 loader_return_after=120 epoch=1797652356 rd=md0
+jumping to f756e4a8
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea49000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native: 4096 bytes written to logdump, read back the same
+kernel returned: log at f7d7ce00, 37862 bytes
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea49000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 10: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 10: OCS 0 resp 21 status 0 IS 400
+log: native: 40960 bytes written to logdump, read back the same
+
+== KERNEL LOG ==
+GenericARMPE: all 1 processors are running (R): the scheduler is told
+MiniFairPlay: the service is up
+board: haydn (Xiaomi Redmi K40 Pro+, sm8350): buttons-pmic touch-ft3658u
+backlight: board haydn, backend none, level 600
+fts: serial engine at 0xa8c000; reset gpio22, IRQ gpio23; io supply ldoc2, analog enable gpio132
+buttons: step 1: map the PMIC arbiter (0xc440000, 0xc40a000, 0xe600000) and read its version
+buttons: PMIC arbiter version 0x50020000, 512 channels
+buttons: step 2: look through the arbiter's table for the channels of the two peripherals
+buttons: channel 83 is the PMK8350's power-on block (0x1001300); written by system 0, which also gets its interrupts
+buttons: channel 117 is GPIO6 of the PM8350 (0x1018d00); written by system 0, which also gets its interrupts
+buttons: step 3: the first transfers on the SPMI bus
+buttons: next: read the type of the PMK8350's power-on block through channel 83 (2 registers, 0x1304)
+buttons: the PMK8350's power-on block says type 0x1, subtype 0x9 (the read took 11 us)
+buttons: ... a power-on block of generation 3: power in bit 7 of its status, volume down in bit 6
+buttons: next: read the type of GPIO6 of the PM8350 through channel 117 (2 registers, 0x8d04)
+buttons: GPIO6 of the PM8350 says type 0x10, subtype 0x11 (the read took 10 us)
+buttons: step 4: how the keys' inputs are set up
+buttons: next: read the status and the interrupt setup of the PMK8350's power-on block (registers 0x1310 to 0x1319)
+buttons: power-on block: status 0x10 (power released, volume down released); interrupts: edge 0, high 0, low 0, enabled 0, latched 0, pending 0
+buttons: next: read the setup and the level of GPIO6 of the PM8350 (registers 0x8d40 to 0x8d47, 0x8d10)
+buttons: volume up's pin: mode 0 (input), supply 1, pull 0 (up), enabled; registers 0x40.. = 00 01 00 00 00 01 80 00; level high (released)
+buttons: step 5: watching power volume-up volume-down, every 16 ms: power is the side button
+fts: regulator ldoc2 at 0x42600: 1800 mV
+fts: GPIO SPI forced (fts_bitbang=1); trying GPIO SPI mode 0
+hakios: user exception esr=0x92000047 far=0x100024008 pc=0x100016034 lr=0x0 sp=0x16fdffb40 ia key zero
+hakios: user exception esr=0x92000047 far=0x100135720 pc=0x100016080 lr=0x10001607c sp=0x16fdffb40 ia key zero
+[r[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)hakios: user exception esr=0x92000007 far=0x100020df8 pc=0x100016744 lr=0x10001673c sp=0x16fdffb40 ia key zero
+[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 5): buttons: volume down PRESSED at 23.602 s (03:52:36.107 UTC)
+buttons: volume down released at 23.721 s (03:52:36.227 UTC), after 119 ms
+fts: FT3658U ID 0x5652, firmware 0x1d, SPI mode 0, 6000000 Hz requested
+fts: GPIO SPI ready: MISO gpio48, MOSI gpio49, CLK gpio50, CS gpio51
+fts: touchscreen ready, 1080x2400, ten contacts; polling at 125 Hz
+buttons: volume down PRESSED at 23.805 s (03:52:36.310 UTC)
+buttons: volume up PRESSED at 23.822 s (03:52:36.328 UTC)
+buttons: volume down released at 23.888 s (03:52:36.394 UTC), after 83 ms
+buttons: volume up released at 23.922 s (03:52:36.428 UTC), after 99 ms
+buttons: volume down PRESSED at 24.022 s (03:52:36.528 UTC)
+buttons: volume up PRESSED at 24.040 s (03:52:36.545 UTC)
+buttons: volume down released at 24.122 s (03:52:36.628 UTC), after 99 ms
+buttons: volume up released at 24.157 s (03:52:36.662 UTC), after 117 ms
+buttons: volume down PRESSED at 24.324 s (03:52:36.830 UTC)
+buttons: volume up PRESSED at 24.324 s (03:52:36.830 UTC)
+buttons: volume down released at 24.442 s (03:52:36.948 UTC), after 117 ms
+buttons: volume up released at 24.442 s (03:52:36.948 UTC), after 117 ms
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 4): buttons: volume up PRESSED at 24.643 s (03:52:37.149 UTC)
+buttons: volume down PRESSED at 24.677 s (03:52:37.182 UTC)
+buttons: volume down released at 24.777 s (03:52:37.283 UTC), after 100 ms
+buttons: volume up released at 24.794 s (03:52:37.300 UTC), after 151 ms
+buttons: volume up PRESSED at 24.946 s (03:52:37.452 UTC)
+buttons: volume up released at 25.063 s (03:52:37.569 UTC), after 117 ms
+buttons: volume down PRESSED at 25.129 s (03:52:37.635 UTC)
+buttons: volume down released at 25.263 s (03:52:37.768 UTC), after 133 ms
+buttons: volume down PRESSED at 25.397 s (03:52:37.903 UTC)
+buttons: volume up PRESSED at 25.432 s (03:52:37.937 UTC)
+buttons: volume down released at 25.514 s (03:52:38.020 UTC), after 117 ms
+buttons: volume up released at 25.549 s (03:52:38.054 UTC), after 117 ms
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 3): buttons: volume down PRESSED at 25.649 s (03:52:38.155 UTC)
+buttons: volume up PRESSED at 25.666 s (03:52:38.172 UTC)
+buttons: volume down released at 25.750 s (03:52:38.255 UTC), after 100 ms
+buttons: volume up released at 25.784 s (03:52:38.290 UTC), after 117 ms
+buttons: volume down PRESSED at 25.866 s (03:52:38.372 UTC)
+buttons: volume up PRESSED at 25.901 s (03:52:38.406 UTC)
+buttons: volume down released at 26.001 s (03:52:38.507 UTC), after 134 ms
+buttons: volume up released at 26.052 s (03:52:38.558 UTC), after 151 ms
+buttons: volume down PRESSED at 26.153 s (03:52:38.658 UTC)
+buttons: volume up PRESSED at 26.170 s (03:52:38.676 UTC)
+buttons: volume down released at 26.270 s (03:52:38.775 UTC), after 117 ms
+buttons: volume up released at 26.304 s (03:52:38.810 UTC), after 134 ms
+buttons: volume up PRESSED at 26.421 s (03:52:38.927 UTC)
+buttons: volume down PRESSED at 26.437 s (03:52:38.943 UTC)
+buttons: volume down released at 26.504 s (03:52:39.010 UTC), after 66 ms
+buttons: volume up released at 26.538 s (03:52:39.044 UTC), after 117 ms
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 2): buttons: volume down PRESSED at 26.637 s (03:52:39.143 UTC)
+buttons: volume up PRESSED at 26.655 s (03:52:39.160 UTC)
+buttons: volume down released at 26.738 s (03:52:39.244 UTC), after 100 ms
+buttons: volume up released at 26.772 s (03:52:39.278 UTC), after 117 ms
+buttons: volume down PRESSED at 26.889 s (03:52:39.395 UTC)
+buttons: volume up PRESSED at 26.923 s (03:52:39.429 UTC)
+buttons: volume down released at 27.007 s (03:52:39.512 UTC), after 117 ms
+buttons: volume up released at 27.057 s (03:52:39.563 UTC), after 133 ms
+buttons: volume down PRESSED at 27.207 s (03:52:39.712 UTC)
+buttons: volume down released at 27.308 s (03:52:39.814 UTC), after 101 ms
+buttons: volume up PRESSED at 27.493 s (03:52:39.998 UTC)
+buttons: volume down PRESSED at 27.543 s (03:52:40.049 UTC)
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 1): buttons: volume down released at 27.644 s (03:52:40.149 UTC), after 100 ms
+buttons: volume up released at 27.661 s (03:52:40.167 UTC), after 168 ms
+buttons: volume up PRESSED at 27.827 s (03:52:40.333 UTC)
+buttons: volume up released at 27.944 s (03:52:40.450 UTC), after 117 ms
+buttons: volume up PRESSED at 28.414 s (03:52:40.920 UTC)
+buttons: volume up released at 28.548 s (03:52:41.053 UTC), after 133 ms
+
+[r[H[2Jhakios: user exception esr=0x92000047 far=0x100139790 pc=0x100016e54 lr=0x100016e44 sp=0x16fdffb40 ia key zero
+[1;71r[1;1H7[73;23H[47m[0m[37m----------------------[0m805:046 05:046 OC: OpenCore HakiOS 0.7.5
+05:046 00:000 OC: Booting HakiOS (RAM disk)
+05:046 00:000 OC: Board Xiaomi Redmi K40 Pro+
+05:046 00:000 OC: Date 2026-12-19 03:52:41 UTC
+  kernel     Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+  release    12377.121.6
+  board      haydn (Xiaomi Redmi K40 Pro+)
+  processors 1
+  memory     7935 MB
+  machine    arm64
+7[73;23H[47m  [0m[37m--------------------[0m805:048 00:001 OC: Running OC/Tools/startup.sh
+--- opencore: begin ---
+--- $ ls /
+hakios: user exception esr=0x82000007 far=0x1000044b0 pc=0x1000044b0 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+drwxrwx---       224  .
+drwxrwx---       224  ..
+drwxrwx---        96  sbin
+drwxrwx---       128  etc
+drwxrwx---        64  mnt
+dr-xr-xr-x       905  dev
+drwxrwx---        64  tmp
+7[73;23H[47m     [0m[37m-----------------[0m8--- $ df
+/: apfs from root_device, 4096 KB, 0 KB free, read only
+/dev: devfs from devfs, 39 KB, 0 KB free
+7[73;23H[47m        [0m[37m--------------[0m8--- $ ps
+hakios: user exception esr=0x82000007 far=0x100012494 pc=0x100012494 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+  PID  PPID  UID  NAME
+    1     0    0  launchd
+    0     0    0  kernel_task
+7[73;23H[47m           [0m[37m-----------[0m8--- $ uptime
+hakios: user exception esr=0x82000007 far=0x10000e49c pc=0x10000e49c lr=0x1000174ec sp=0x16fdffb40 ia key zero
+up 0 min 5 s, since 1797652356 (seconds since 1970)
+7[73;23H[47m             [0m[37m---------[0m8--- $ input 30
+input: waiting for 30 records
+button down volume down
+button up volume down
+button down volume down
+button down volume up
+button up volume down
+button up volume up
+button down volume down
+button down volume up
+button up volume down
+button up volume up
+button down volume down
+button down volume up
+button up volume down
+button up volume up
+button down volume up
+button down volume down
+button up volume down
+button up volume up
+button down volume up
+button up volume up
+button down volume down
+button up volume down
+button down volume down
+button down volume up
+button up volume down
+button up volume up
+button down volume down
+button down volume up
+button up volume down
+button up volume up
+7[73;23H[47m                [0m[37m------[0m8--- $ ps
+  PID  PPID  UID  NAME
+    1     0    0  launchd
+    0     0    0  kernel_task
+7[73;23H[47m                   [0m[37m---[0m8--- opencore: end ---
+7[73;23H[47m                      [0m[37m[0m805:056 00:008 OC: Handing over to the shell
+a shell on the console: help lists what it can do
+# buttons: volume down PRESSED at 28.682 s (03:52:41.188 UTC)
+78buttons: volume up PRESSED at 28.767 s (03:52:41.273 UTC)
+buttons: volume down released at 28.834 s (03:52:41.339 UTC), after 151 ms
+buttons: volume up released at 28.852 s (03:52:41.358 UTC), after 84 ms
+buttons: volume up PRESSED at 29.188 s (03:52:41.694 UTC)
+buttons: volume down PRESSED at 29.207 s (03:52:41.712 UTC)
+buttons: volume down released at 29.377 s (03:52:41.882 UTC), after 169 ms
+buttons: volume up released at 29.395 s (03:52:41.900 UTC), after 206 ms
+buttons: volume down PRESSED at 29.714 s (03:52:42.220 UTC)
+buttons: volume up PRESSED at 29.715 s (03:52:42.221 UTC)
+buttons: volume down released at 29.834 s (03:52:42.340 UTC), after 120 ms
+buttons: volume up released at 29.852 s (03:52:42.358 UTC), after 136 ms
+buttons: so far 0 presses of power, 18 of volume up, 18 of volume down; now none held; 1256 reads of the bus, 10 us each (the longest 17), 0 failed
+buttons: so far 0 presses of power, 18 of volume up, 18 of volume down; now none held; 7506 reads of the bus, 10 us each (the longest 17), 0 failed
+
+--- kept lines (dtouch, hakios26, exec), again ---
+--- end of kept lines ---
+
+--- loader_return_after expired ---
+fts: regulator ldoc2: vote withdrawn
+fts: powered off: in reset, clock votes 0 dropped, pins as found
+
+--- kernel message buffer ---
+[   23.212192]:  vm_cache_geometry_colors: 16
+[   23.212207]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   23.212248]: [processor_init] processor 0 belongs to processor set 0 of type 0
+[   23.213284]: kprintf initialized
+[   23.213587]: initialize_screen: b=DFC00000, w=00000438, h=00000960, r=000010E0, d=00000000
+[   23.213656]: pe_arm_init_interrupts: args: 0xfffffff007d06fa0
+[   23.213669]: pe_arm_map_interrupt_controller: soc_phys:  0x400000
+[   23.213682]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[   23.213703]: pe_arm_init_debug: failed to find cpu-debug-interface
+[   23.213830]: gic: v3, distributor 0xfffffff20f664000, cpu 0's redistributor 0xfffffff20f674000, virtual timer on PPI 27
+[   23.213897]: Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+[   23.213947]: scale_setup: max_mem_actual 0x1eff00000 sane_size 0x1eb37f000 serverperfmode 0 scale 2 base 512 -> task_max 1024 thread_max 5120
+[   23.397665]: pmap_startup() init/release time: 176663 microsec
+[   23.397709]: vm_page_bootstrap: 501017 free pages, 6823 wired pages
+[   23.410422]: VM bootstrap: 60 maps, 256 entries and 64 nodes available
+[   23.410445]: Enable all vm_debug options with boot-arg vm_debug=1
+[   23.410554]: Maximum number of VM swap files: 5
+[   23.410802]: ipc_kernel_map          : 0xfffffff2126a8000 - 0xfffffff2146a8000 (32M)
+[   23.410828]: kmem_ptr_range_0        : 0xfffffff2146a8000 - 0xfffffff284990000 (1794M)
+[   23.410844]: bufferhdr               : 0xfffffff284990000 - 0xfffffff284e88000 (5088K)
+[   23.410859]: mb                      : 0xfffffff284e88000 - 0xfffffff28ae88000 (96M)
+[   23.410890]: zone_meta               : 0xfffffff28ae88000 - 0xfffffff28ddb0000 (47M)
+[   23.410938]: ipc_kernel_copy_map     : 0xfffffff28ddb0000 - 0xfffffff28e5b0000 (8M)
+[   23.410963]: compressor              : 0xfffffff28e5b0000 - 0xfffffff47e4ec000 (7G)
+[   23.411011]: kmem_data_private_range : 0xfffffff47e4ec000 - 0xfffffff4ee7d0000 (1794M)
+[   23.411027]: gIOKitPageableFixed     : 0xfffffff4ee7d0000 - 0xfffffff54e7d0000 (1536M)
+[   23.411076]: zones                   : 0xfffffff54e7d0000 - 0xfffffffb4e7d0000 (24G)
+[   23.411107]: kmem_data_shared_range  : 0xfffffffb4e7d0000 - 0xfffffffbbeab4000 (1794M)
+[   23.411123]: bsd_pageable            : 0xfffffffbbeab4000 - 0xfffffffbbfcfc000 (18M)
+[   23.411171]: kmem_io                 : 0xfffffffbbfcfc000 - 0xfffffffbffcfc000 (1024M)
+[   23.411230]: vm: "vm_compressor_mode" is 2
+[   23.411311]: zone_init: map VM    0xfffffff54e7d0000:0xfffffff634e34000 (3686M, 3686M usable)
+[   23.411345]: zone_init: map RO    0xfffffff634e34000:0xfffffff681b08000 (1228M, 1228M usable)
+[   23.411377]: zone_init: map GEN0  0xfffffff681b08000:0xfffffff76816c000 (3686M, 3686M usable)
+[   23.411409]: zone_init: map GEN1  0xfffffff76816c000:0xfffffff84e7d0000 (3686M, 3686M usable)
+[   23.411441]: zone_init: map GEN2  0xfffffff84e7d0000:0xfffffff934e38000 (3686M, 3686M usable)
+[   23.411489]: zone_init: map GEN3  0xfffffff934e38000:0xfffffffa1b4a0000 (3686M, 3686M usable)
+[   23.411533]: zone_init: map DATA  0xfffffffa1b4a0000:0xfffffffb4e7d0000 (4915M, 4915M usable)
+[   23.411564]: zone_init: metadata  0xfffffff28ae98000:0xfffffff28c698000 (24M)
+[   23.411582]: zone_init: metabits  0xfffffff28c698000:0xfffffff28dda0000 (23M)
+[   23.411598]: zone_init: extra     0:0 (0B)
+[   23.412064]: Unable to find vm tag  for btlog
+[   23.412331]: VM bootstrap done: 58 maps, 232 entries and 60 nodes left
+[   23.433809]: IOKit IOMD setownership ENABLED
+[   23.433828]: ATM subsystem is initialized
+[   23.435079]: standard timeslicing quantum is 10000 us
+[   23.435090]: standard background quantum is 2500 us
+[   23.435113]: Scheduler: Default of edge
+[   23.435122]: Setting scheduler priority decay band limit 18
+[   23.435330]: Long logs support configured: size: 16384
+[   23.435342]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[   23.435353]: OSLog stream verification: 0
+[   23.435794]: Firehose configured: 16 chunks, 8 io pages
+[   23.436010]: Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+[   23.436028]: [trap_telemetry] trap_telemetry_init
+[   23.436459]: BANK subsystem is initialized
+[   23.436614]: mig_table_max_displ = 90 mach_kobj_count = 381
+[   23.436920]: EXT_PANICLOG: Initializing list
+[   23.441675]: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+[   23.441700]: EXT_PANICLOG: Initializing list
+[   23.441713]: kdp_core zlib memory 0x8000
+[   23.441932]: Registered coredump handler for kernel
+[   23.441943]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[   23.441961]: Initializing serial KDP
+[   23.456359]: iBoot version: iBoot-8422.100.650
+[   23.456452]: iBoot Stage 2 version: 
+[   23.465313]: IONVRAM.cpp:start:1447 - ...
+[   23.465585]: IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+[   23.465758]: IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[   23.466142]: IONVRAMCHRPHandler.cpp:unserializeImage:487 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x1fd0, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[   23.466582]: IONVRAMCHRPHandler.cpp:unserializeVariables:584 - _commonSize 0x1fd0, _systemSize 0
+[   23.466807]: IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+[   23.467526]: minicrypto: registered (md5, sha1, sha2, hmac, aes-ecb/cbc/ctr, hmac-drbg prng); no xts/gcm, no RSA; des, 3des and chacha20-poly1305 refused
+[   23.467890]: ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+[   23.468542]: vm: creating swapout thread
+[   23.468655]: vm: creating swapfile creation thread
+[   23.468790]: vm: creating swapfile GC thread
+[   23.468992]: lockdown_mode: lockdown mode in nvram is off
+[   23.469284]: calling mpo_policy_init for vnguard
+[   23.469388]: Security policy loaded: Guarded vnode policy (vnguard)
+[   23.469531]: calling mpo_policy_init for AMFI
+[   23.469618]: Security policy loaded: Apple Mobile File Integrity (stand-in) (AMFI)
+[   23.469796]: calling mpo_policy_init for Sandbox
+[   23.469890]: Security policy loaded: Seatbelt sandbox policy (stand-in) (Sandbox)
+[   23.477953]: No POST boot-arg set.
+[   23.480710]: PMRD: PMTraceWorker 0xd38b4f319b17de59
+[   23.481663]: PMRD: power event 7 args 0xd38b4f32815ea999 0x0
+[   23.482060]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[   23.482200]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[   23.482242]: IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+[   23.482407]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   23.482416]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[   23.482461]: IOServicePH::systemPowerChange to 0x30
+[   23.482614]: PMRD: power event 7 args 0xd38b4f32815e9459 0x0
+[   23.482918]: IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+[   23.483083]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   23.483091]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[   23.483105]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[   23.483124]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[   23.483130]: PMRD: Force re-evaluating aggressiveness
+[   23.483138]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[   23.483163]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[   23.483172]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.483181]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[   23.483201]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.483214]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0, _aotNow 0
+[   23.483224]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 50008)
+[   23.483244]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[   23.483253]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.483269]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x50008
+[   23.483278]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.486848]: GenericARMPE: platform "device-tree"
+[   23.487250]: cpu_start() cpu: 0
+[   23.487313]: GenericARMCPU: cpu 0 (phys id 0x0) registered
+[   23.487821]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[   23.488108]: bsd_init: calling kauth_init
+[   23.488126]: bsd_init: calling process_name
+[   23.488137]: bsd_init: calling get_bsdthread_info
+[   23.488143]: MAC Framework successfully initialized
+[   23.488856]: bsd_init: calling chgproccnt
+[   23.488865]: bsd_init: calling kmem_suballoc
+[   23.488890]: bsd_init: calling bsd_bufferinit
+[   23.493885]: using 10060 buffer headers and 7078 cluster IO buffer headers
+[   23.494201]: bsd_init: calling IOKitInitializeTime
+[   23.494383]: clock_initialize_calendar system does not have monotonic clock
+[   23.494400]: bsd_init: calling vfsinit
+[   23.495518]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[   23.495685]: bsd_init: calling proc_uuid_policy_init()
+[   23.495694]: bsd_init: calling mbinit
+[   23.495712]: mbinit: done [96 MB total pool size, (64/32) split]
+[   23.495862]: bsd_init: calling knote_init
+[   23.495869]: bsd_init: calling eventhandler_init
+[   23.495875]: bsd_init: calling aio_init
+[   23.495881]: New aio workqueue implementation selected
+[   23.496018]: bsd_init: calling pshm_cache_init
+[   23.496024]: bsd_init: calling psem_cache_init
+[   23.496375]: bsd_init: calling nwk_wq_init
+[   23.496436]: bsd_init: calling dlil_init
+[   23.496458]: SK: netagent is enabled by default for this platform
+[   23.497201]: DLIL: running SUM16 self-tests ... PASSED
+[   23.499707]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[   23.500241]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[   23.500485]: bsd_init: calling socketinit
+[   23.500505]: bsd_init: calling domaininit
+[   23.500982]: igmp_init: initializing
+[   23.501148]: mld_init: initializing
+[   23.501276]: bsd_init: calling skywalk_init
+[   23.501417]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 65536], usr_buf_seg_size 16384
+[   23.504447]: SK[0]: nx_fsw_prov_init               initializing com.apple.nexus.flowswitch
+[   23.504462]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce1990 (com.apple.nexus.flowswitch) dom flowswitch
+[   23.504501]: SK[0]: nx_upipe_prov_init             initializing com.apple.nexus.upipe
+[   23.504521]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce3040 (com.apple.nexus.upipe) dom upipe
+[   23.504565]: SK[0]: nx_kpipe_prov_init             initializing com.apple.nexus.kpipe
+[   23.504576]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce3a58 (com.apple.nexus.kpipe) dom kpipe
+[   23.504633]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif
+[   23.504643]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce2438 (com.apple.nexus.netif) dom netif
+[   23.504683]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif.compat
+[   23.504694]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce2548 (com.apple.nexus.netif.compat) dom netif
+[   23.504997]: SK[0]: ch_redzone_init                __ch_umd_redzone_cookie: 0x992e9ca527dd2078
+[   23.505299]: SK[0]: netns_init                     initializing global namespaces
+[   23.505420]: SK[0]: netns_init                     initialized netns
+[   23.505452]: SK[0]: protons_init                   initialized protons
+[   23.505464]: SK[0]: flowidns_init                  initialized flow ID namespace
+[   23.505511]: Skywalk: running self-tests
+[   23.505525]: Skywalk: sk_copy64_8 ... PASSED
+[   23.505534]: Skywalk: sk_copy32_8 ... PASSED
+[   23.505542]: Skywalk: sk_copy64_16 ... PASSED
+[   23.505550]: Skywalk: sk_copy32_16 ... PASSED
+[   23.505559]: Skywalk: sk_copy64_20 ... PASSED
+[   23.505570]: Skywalk: sk_copy64_24 ... PASSED
+[   23.505579]: Skywalk: sk_copy64_32 ... PASSED
+[   23.505587]: Skywalk: sk_copy32_32 ... PASSED
+[   23.505595]: Skywalk: sk_copy64_40 ... PASSED
+[   23.505604]: Skywalk: sk_copy64_64x ... PASSED
+[   23.505612]: Skywalk: sk_copy64_32x ... PASSED
+[   23.505621]: Skywalk: sk_copy64_8x ... PASSED
+[   23.505629]: Skywalk: sk_copy64_4x ... PASSED
+[   23.505641]: Skywalk: sk_zero_16 ... PASSED
+[   23.505650]: Skywalk: sk_zero_32 ... PASSED
+[   23.505658]: Skywalk: sk_zero_48 ... PASSED
+[   23.505668]: Skywalk: sk_zero_128 ... PASSED
+[   23.505742]: Skywalk: memcmp mask ... PASSED
+[   23.507774]: bsd_init: calling memorystatus_init
+[   23.508461]: bsd_init: calling sysctl_mib_init
+[   23.508473]: bsd_init: calling bsd_autoconf
+[   23.508480]: bsd_autoconf: calling kminit
+[   23.514054]: bsd_init: calling loopattach
+[   23.514176]: ifclassq instance 0xfffffff768152a00 createdigmp_domifattach: called for ifp lo
+[   23.514237]: igmp_domifattach: allocated igmp_ifinfo for ifp lo
+[   23.514245]: mld_domifattach: called for ifp lo0
+[   23.514256]: mld_domifattach: allocated mld_ifinfo for ifp lo0
+[   23.514264]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[   23.514551]: lo0: attached
+[   23.514562]: bsd_init: calling ether_family_init
+[   23.514603]: SK[0]: nxdom_prov_ext_init            initializing com.apple.feth
+[   23.514613]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff7681c8c60 (com.apple.feth) dom netif
+[   23.514690]: SK[0]: nxdom_prov_ext_init            initializing com.apple.headless
+[   23.514700]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff7681c8d40 (com.apple.headless) dom netif
+[   23.514777]: SK[0]: nxdom_prov_ext_init            initializing com.apple.utun
+[   23.514787]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff7681c8e20 (com.apple.utun) dom netif
+[   23.514826]: SK[0]: nxdom_prov_ext_init            initializing com.apple.ipsec
+[   23.514835]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff7681c8fe0 (com.apple.ipsec) dom netif
+[   23.514899]: SK[0]: nxdom_prov_ext_init            initializing com.apple.redirect
+[   23.514909]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff7681c9440 (com.apple.redirect) dom netif
+[   23.514922]: kctl_test_init ctl_sendsize 262144 ctl_recvsize 2097152kctl_test_register: OK kctlref 0xb000b kctlid b ctl_sendsize 262144 ctl_recvsize 2097152bsd_init: calling net_init_run
+[   23.514994]: skip attaching fsw to lo0 using legacy TX model
+[   23.515531]: Reinit'd ND information for interface lo0
+[   23.515672]: bsd_init: calling inittodr
+[   23.515680]: bsd_init: calling setconf
+[   23.516426]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   23.516925]: Added memory device md0/rmd0 (01000000/0E000000) at FFFFFFF008730000 for 0000000000400000
+[   23.517168]: BSD root: md0, major 1, minor 0
+[   23.517264]: bsd_init: vfs_mountroot
+[   23.517722]: spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x0), isssd is (0)
+[   23.518690]: apfs: device 1,0: requests to it are taken one by one (apfs_cheap=0: put together)
+[   23.518912]: apfs: 1 thread on a request of many pieces (0 helpers)
+[   23.519238]: apfs: volume 0 "Root" of container 0 (at 0 MB): 6 files, 6 directories, 52 blocks of 4096 used
+[   23.520895]: MiniIOMobileFramebuffer: display 1125x2436 on a panel of 1080x2400 (4320 bytes per row)
+[   23.521134]: MiniIOMobileFramebuffer: panel scan: no readout counters on this board: frames written at once
+[   23.523419]: bsd_init: calling VFS_ROOT
+[   23.523473]: bsd_init: calling devfs_kernel_mount
+[   23.524483]: board: haydn (Xiaomi Redmi K40 Pro+, sm8350): buttons-pmic touch-ft3658u
+[   23.524868]: backlight: board haydn, backend none, level 600
+[   23.525086]: bsd_init: calling siginit
+[   23.525095]: bsd_init: calling bsd_utaskbootstrap
+[   23.525529]: fts: serial engine at 0xa8c000; reset gpio22, IRQ gpio23; io supply ldoc2, analog enable gpio132
+[   23.525814]: buttons: step 1: map the PMIC arbiter (0xc440000, 0xc40a000, 0xe600000) and read its version
+[   23.526091]: buttons: PMIC arbiter version 0x50020000, 512 channels
+[   23.526242]: buttons: step 2: look through the arbiter's table for the channels of the two peripherals
+[   23.526416]: bsd_init: calling mountroot_post_hook
+[   23.526425]: bsd_init: done
+[   23.526434]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   23.527079]: vm: initializing swap
+[   23.527090]: vm: starting swapout thread
+[   23.527106]: vm: starting swapfile creation thread
+[   23.527124]: vm: starting swapfile GC thread
+[   23.527141]: VM Swap Subsystem is ON
+[   23.527362]: Failed to open swap file 2
+[   23.527375]: low swap: failed to create swapfile
+[   23.527382]: low swap: failed to create swapfile
+[   23.528242]: buttons: channel 83 is the PMK8350's power-on block (0x1001300); written by system 0, which also gets its interrupts
+[   23.529655]: buttons: channel 117 is GPIO6 of the PM8350 (0x1018d00); written by system 0, which also gets its interrupts
+[   23.530732]: buttons: step 3: the first transfers on the SPMI bus
+[   23.530875]: buttons: next: read the type of the PMK8350's power-on block through channel 83 (2 registers, 0x1304)
+[   23.531149]: buttons: the PMK8350's power-on block says type 0x1, subtype 0x9 (the read took 11 us)
+[   23.531374]: buttons: ... a power-on block of generation 3: power in bit 7 of its status, volume down in bit 6
+[   23.531625]: buttons: next: read the type of GPIO6 of the PM8350 through channel 117 (2 registers, 0x8d04)
+[   23.531877]: buttons: GPIO6 of the PM8350 says type 0x10, subtype 0x11 (the read took 10 us)
+[   23.532082]: buttons: step 4: how the keys' inputs are set up
+[   23.532216]: buttons: next: read the status and the interrupt setup of the PMK8350's power-on block (registers 0x1310 to 0x1319)
+[   23.532542]: buttons: power-on block: status 0x10 (power released, volume down released); interrupts: edge 0, high 0, low 0, enabled 0, latched 0, pending 0
+[   23.532908]: buttons: next: read the setup and the level of GPIO6 of the PM8350 (registers 0x8d40 to 0x8d47, 0x8d10)
+[   23.533206]: buttons: volume up's pin: mode 0 (input), supply 1, pull 0 (up), enabled; registers 0x40.. = 00 01 00 00 00 01 80 00; level high (released)
+[   23.533562]: buttons: step 5: watching power volume-up volume-down, every 16 ms: power is the side button
+[   23.534088]: fts: regulator ldoc2 at 0x42600: 1800 mV
+[   23.534836]: No POST boot-arg set.
+[   23.534903]: bsd_init: bsd_do_post - done
+[   23.535058]: load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+[   23.535985]: load_init_program: attempting to load /sbin/launchd
+[   23.550953]: fts: GPIO SPI forced (fts_bitbang=1); trying GPIO SPI mode 0
+[   23.553000]: apfs: pagein asks for 32768 bytes at a time (page size 16384)
+[   23.602064]: buttons: volume down PRESSED at 23.602 s (03:52:36.107 UTC)
+[   23.721640]: buttons: volume down released at 23.721 s (03:52:36.227 UTC), after 119 ms
+[   23.772598]: fts: FT3658U ID 0x5652, firmware 0x1d, SPI mode 0, 6000000 Hz requested
+[   23.772792]: fts: GPIO SPI ready: MISO gpio48, MOSI gpio49, CLK gpio50, CS gpio51
+[   23.772972]: fts: touchscreen ready, 1080x2400, ten contacts; polling at 125 Hz
+[   23.805159]: buttons: volume down PRESSED at 23.805 s (03:52:36.310 UTC)
+[   23.822388]: buttons: volume up PRESSED at 23.822 s (03:52:36.328 UTC)
+[   23.888793]: buttons: volume down released at 23.888 s (03:52:36.394 UTC), after 83 ms
+[   23.922360]: buttons: volume up released at 23.922 s (03:52:36.428 UTC), after 99 ms
+[   24.022860]: buttons: volume down PRESSED at 24.022 s (03:52:36.528 UTC)
+[   24.040078]: buttons: volume up PRESSED at 24.040 s (03:52:36.545 UTC)
+[   24.122817]: buttons: volume down released at 24.122 s (03:52:36.628 UTC), after 99 ms
+[   24.157110]: buttons: volume up released at 24.157 s (03:52:36.662 UTC), after 117 ms
+[   24.324765]: buttons: volume down PRESSED at 24.324 s (03:52:36.830 UTC)
+[   24.324941]: buttons: volume up PRESSED at 24.324 s (03:52:36.830 UTC)
+[   24.442434]: buttons: volume down released at 24.442 s (03:52:36.948 UTC), after 117 ms
+[   24.442647]: buttons: volume up released at 24.442 s (03:52:36.948 UTC), after 117 ms
+[   24.643622]: buttons: volume up PRESSED at 24.643 s (03:52:37.149 UTC)
+[   24.677208]: buttons: volume down PRESSED at 24.677 s (03:52:37.182 UTC)
+[   24.777714]: buttons: volume down released at 24.777 s (03:52:37.283 UTC), after 100 ms
+[   24.794977]: buttons: volume up released at 24.794 s (03:52:37.300 UTC), after 151 ms
+[   24.946406]: buttons: volume up PRESSED at 24.946 s (03:52:37.452 UTC)
+[   25.063926]: buttons: volume up released at 25.063 s (03:52:37.569 UTC), after 117 ms
+[   25.129609]: buttons: volume down PRESSED at 25.129 s (03:52:37.635 UTC)
+[   25.263227]: buttons: volume down released at 25.263 s (03:52:37.768 UTC), after 133 ms
+[   25.397824]: buttons: volume down PRESSED at 25.397 s (03:52:37.903 UTC)
+[   25.432090]: buttons: volume up PRESSED at 25.432 s (03:52:37.937 UTC)
+[   25.514886]: buttons: volume down released at 25.514 s (03:52:38.020 UTC), after 117 ms
+[   25.549199]: buttons: volume up released at 25.549 s (03:52:38.054 UTC), after 117 ms
+[   25.649467]: buttons: volume down PRESSED at 25.649 s (03:52:38.155 UTC)
+[   25.666698]: buttons: volume up PRESSED at 25.666 s (03:52:38.172 UTC)
+[   25.750151]: buttons: volume down released at 25.750 s (03:52:38.255 UTC), after 100 ms
+[   25.784464]: buttons: volume up released at 25.784 s (03:52:38.290 UTC), after 117 ms
+[   25.866957]: buttons: volume down PRESSED at 25.866 s (03:52:38.372 UTC)
+[   25.901233]: buttons: volume up PRESSED at 25.901 s (03:52:38.406 UTC)
+[   26.001704]: buttons: volume down released at 26.001 s (03:52:38.507 UTC), after 134 ms
+[   26.052601]: buttons: volume up released at 26.052 s (03:52:38.558 UTC), after 151 ms
+[   26.153091]: buttons: volume down PRESSED at 26.153 s (03:52:38.658 UTC)
+[   26.170307]: buttons: volume up PRESSED at 26.170 s (03:52:38.676 UTC)
+[   26.270223]: buttons: volume down released at 26.270 s (03:52:38.775 UTC), after 117 ms
+[   26.304518]: buttons: volume up released at 26.304 s (03:52:38.810 UTC), after 134 ms
+[   26.421605]: buttons: volume up PRESSED at 26.421 s (03:52:38.927 UTC)
+[   26.437823]: buttons: volume down PRESSED at 26.437 s (03:52:38.943 UTC)
+[   26.504365]: buttons: volume down released at 26.504 s (03:52:39.010 UTC), after 66 ms
+[   26.538678]: buttons: volume up released at 26.538 s (03:52:39.044 UTC), after 117 ms
+[   26.637910]: buttons: volume down PRESSED at 26.637 s (03:52:39.143 UTC)
+[   26.655141]: buttons: volume up PRESSED at 26.655 s (03:52:39.160 UTC)
+[   26.738582]: buttons: volume down released at 26.738 s (03:52:39.244 UTC), after 100 ms
+[   26.772896]: buttons: volume up released at 26.772 s (03:52:39.278 UTC), after 117 ms
+[   26.889528]: buttons: volume down PRESSED at 26.889 s (03:52:39.395 UTC)
+[   26.923787]: buttons: volume up PRESSED at 26.923 s (03:52:39.429 UTC)
+[   27.007068]: buttons: volume down released at 27.007 s (03:52:39.512 UTC), after 117 ms
+[   27.057445]: buttons: volume up released at 27.057 s (03:52:39.563 UTC), after 133 ms
+[   27.207144]: buttons: volume down PRESSED at 27.207 s (03:52:39.712 UTC)
+[   27.308577]: buttons: volume down released at 27.308 s (03:52:39.814 UTC), after 101 ms
+[   27.493043]: buttons: volume up PRESSED at 27.493 s (03:52:39.998 UTC)
+[   27.543529]: buttons: volume down PRESSED at 27.543 s (03:52:40.049 UTC)
+[   27.644046]: buttons: volume down released at 27.644 s (03:52:40.149 UTC), after 100 ms
+[   27.661311]: buttons: volume up released at 27.661 s (03:52:40.167 UTC), after 168 ms
+[   27.827337]: buttons: volume up PRESSED at 27.827 s (03:52:40.333 UTC)
+[   27.944589]: buttons: volume up released at 27.944 s (03:52:40.450 UTC), after 117 ms
+[   28.414816]: buttons: volume up PRESSED at 28.414 s (03:52:40.920 UTC)
+[   28.548110]: buttons: volume up released at 28.548 s (03:52:41.053 UTC), after 133 ms
+[   28.682669]: buttons: volume down PRESSED at 28.682 s (03:52:41.188 UTC)
+[   28.767635]: buttons: volume up PRESSED at 28.767 s (03:52:41.273 UTC)
+[   28.834054]: buttons: volume down released at 28.834 s (03:52:41.339 UTC), after 151 ms
+[   28.852570]: buttons: volume up released at 28.852 s (03:52:41.358 UTC), after 84 ms
+[   29.188708]: buttons: volume up PRESSED at 29.188 s (03:52:41.694 UTC)
+[   29.207198]: buttons: volume down PRESSED at 29.207 s (03:52:41.712 UTC)
+[   29.377155]: buttons: volume down released at 29.377 s (03:52:41.882 UTC), after 169 ms
+[   29.395231]: buttons: volume up released at 29.395 s (03:52:41.900 UTC), after 206 ms
+[   29.714408]: buttons: volume down PRESSED at 29.714 s (03:52:42.220 UTC)
+[   29.715798]: buttons: volume up PRESSED at 29.715 s (03:52:42.221 UTC)
+[   29.834585]: buttons: volume down released at 29.834 s (03:52:42.340 UTC), after 120 ms
+[   29.852655]: buttons: volume up released at 29.852 s (03:52:42.358 UTC), after 136 ms
+[   34.011159]: buttons: so far 0 presses of power, 18 of volume up, 18 of volume down; now none held; 1256 reads of the bus, 10 us each (the longest 17), 0 failed
+[   73.471645]: memory: free 7847, files 0, programs 0, wired 86 (0 surfaces 0, ramfs 0), compressor 0 (holding 0) MB; available 7847, kills below 628 (the idle) and 314 (anybody)
+[   86.395683]: buttons: so far 0 presses of power, 18 of volume up, 18 of volume down; now none held; 7506 reads of the bus, 10 us each (the longest 17), 0 failed
+[  133.479432]: memory: free 7847, files 0, programs 0, wired 86 (0 surfaces 0, ramfs 0), compressor 0 (holding 0) MB; available 7847, kills below 628 (the idle) and 314 (anybody)
+
+== END OF LOG ==

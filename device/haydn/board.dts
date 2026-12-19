@@ -1,0 +1,101 @@
+/dts-v1/;
+
+// Xiaomi Redmi K40 Pro+. Started by tools/boards.py new from android.dts.
+// Every value here is to be checked against the device before it is relied on (Documentation/porting.md).
+/ {
+	name = "haydn";                         // what the loader puts in /chosen/darwin-board
+	description = "Xiaomi Redmi K40 Pro+";
+	soc = "sm8350";
+
+	// Nothing yet: a feature is listed once its driver has been seen to work on this board
+	// (Documentation/porting.md goes through them in the order to try).
+	features = "touch-ft3658u", "buttons-pmic", "torch-pm8350c", "cpufreq-epss", "ddr-rpmh", "adsp";
+
+	// Holding the processors back when hot (Documentation/thermal.md): floors as on the other
+	// SM8350-class phones; thermal=1 only looks, nothing is written.
+	thermal {
+		floor-mhz = <1000 1100 1100>;
+	};
+
+	// The panel: qcom,mdss_dsi_k11_38_08_0a_dsc_cmd ("xiaomi 38 08 0a cmd mode dsc dsi panel")
+	backlight {
+		type = "dcs";                  // soc.dtsi clocks filled 2026-12-19 from Linux dispcc-sm8350.c/gcc-sm8350.c
+		panel-mode = "command";
+		min = <2>;
+		max = <2047>;
+		restore = <276>;
+		bytes = <2>;
+		byte-order = "msb-first";
+	};
+
+	// The keys on the PMICs, for the feature "buttons-pmic": SPMI slave << 8 | the high byte of the
+	// peripheral's registers.
+	buttons {
+		pon = <0x013>;
+		pon-name = "the PMK8350's power-on block";
+		volume-up = <0x18d>;
+		volume-up-name = "GPIO6 of the PM8350";
+	};
+
+	// The PMIC's real-time clock, read once at boot (rtc=0 leaves it alone): SPMI slave << 8 | the high byte
+	// of its RTC_RW block's registers.
+	rtc {
+		peripheral = <0x061>;
+		name = "the PMK8350's RTC";
+	};
+
+	// The flashlight's part on the PMIC, for the feature "torch-pm8350c": the flash LED module and that
+	// PMIC's temperature alarm, each as SPMI slave << 8 | the high byte of its registers.
+	torch {
+		flash = <0x2ee>;
+		alarm = <0x20a>;
+		channel = <1>;                  // led:torch_1 through led:switch_1 (mask 2), preset 130 mA in Android;
+		current-ma = <130>;             // channel 0 alone faults (symmetry pair mask 9 with channel 3)
+	};
+
+	// The touch controller's wiring, for a feature "touch-...": its reset and its interrupt are from the tree, and the serial engine it is on;
+	// the engine's clocks and votes, the bus's pins and the supplies are yours to fill in
+	// (arch/arm64/boot/dts/_template/board.dts says where each is).
+	touch {
+		serial-engine = <0x00a8c000>;   // qupv3 wrap2 s3 (se11), focaltech@0 in android.dts
+		clocks = <0x1e004 0x1e008 0x1e39c>; // gcc-sm8350: wrap_2 m/s-ahb, wrap2_s3 halt regs
+		vote-register = <0x52010>;
+		votes = <3 0 2 1 7>;           // core_2x, core, m-ahb, s-ahb, s3
+		bus-pins = <48 49 50 51>;      // qupv3_se11_spi_active 48/49/50 + ts_cs_active 51; data order to verify
+		interrupt = <23>;
+		reset = <22>;
+		io-supply = "ldoc2";           // pm8350c_l2, 1.8 V (vcc_i2c-supply)
+		analog-enable = <132>;         // disp_avdd_vreg fixed regulator enable GPIO (vdd-supply)
+		coordinates = <1080 2400>;     // panel; android display-coords 8640x19200 is 8x
+	};
+
+	// The audio DSP, for the feature "adsp": its reserved memory is from the tree; the directory with
+	// this phone's adsp.mdt and its parts is yours to name (arch/arm64/boot/dts/_template/board.dts).
+	adsp {
+		firmware = "fw";               // fw/adsp.* in the small image (from /vendor/firmware_mnt/image)
+		memory = <0x87300000>;         // adsp.mdt segments span 0x87300000+0x3900000 (pil_adsp_region@86100000 is not it)
+		memory-size = <0x03900000>;
+		charge-counter-divisor = <100>; // battmgr property 15 counts 1/100 uAh (223146000 at 49% of 4554000)
+	};
+
+	// The microphones' codec, for the feature "mic-wcd938x": its reset pin is from the tree.
+	mic {
+		codec-reset = <88>;
+	};
+
+	loader {
+		fb-base = <0xDFC00000>;       // the device tree's splash region
+		// no uefi-charger: tried 2026-12-19, OpenDuet has neither ChargerEx nor QcomCharger
+		// (locate_protocol EFI_NOT_FOUND); Android reads the battery via qcom,battery_charger
+		// over PMIC GLINK (ADSP), so battery needs adsp/GLINK, not battery-uefi.
+	};
+
+	boot {
+		fastboot-product = "haydn";
+		cpus = <1>;
+		// fts_bitbang=1: GENI init resets this phone (FORCE_DEFAULT / serial-clock enable,
+		// measured 2026-12-19); GPIO SPI reads the FT3658U (ID 0x5652) fine at 6 MHz.
+		bootargs = "console_scale=1", "launchd_unsecure_cache=1", "thermal=1", "rtc=1",
+			"touchscreen=1", "fts_bitbang=1", "fts_spi_hz=6000000", "buttons=1";
+	};
+};

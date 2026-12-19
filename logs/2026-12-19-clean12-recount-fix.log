@@ -1,0 +1,341 @@
++--------------------------------------------------+
+|  HakiOS                                          |
++--------------------------------------------------+
+  Open XNU boot environment  /  POCO X5 Pro
+
+XNULOADER v3  |  UEFI recovery
+CurrentEL=1 MIDR=412fd050 MMFR0=101122 CNTFRQ=19200000 image=37f060000
+display 1080 x 2400 at dfc00000
+platform haydn
+watchdog: status ret=0 ctl=0 since_pet=4c3f; set_time=0 enable=0 pet=0
+payload entry 'loader.efi' size 16800
+payload entry 'kernel' size 1286498
+payload entry 'ramdisk' size 400000
+payload entry 'cmdline' size 83
+kernel va fffffff007004000..fffffff00872a498 entry fffffff00756e4a8
+largest free block f4000000 size 28a000000
+phys window f4000000 size 1f0000000, claim status 0
+low DMA memory e8000000
+kernel loaded at pa f7004000..f872c000
+pac: the kernel has no __DATA,__pac_keys section: no keys, nothing to sign
+ramdisk at pa f872c000 size 400000
+log: BlockIO locate 14, ConnectAll 0/0 ok, retry 14
+return slot patched at f756f7f0, checkpoint 0
+identity: serial number <redacted>, ECID <redacted> (a random one: another device at every boot; identity= keeps one, tools/identity.py)
+cores for the kernel, in the order it takes them: 0 100 200 300 400 500 600 700
+device tree f8b2c000 len 3e84, boot_args f8b3c000, top f8b40000
+cmdline: debug=0x8 lowdma=0xe8000000 lowdma_mb=128 hv_wdt_pet=1 -v cpus=1 console_screen=1 console_scale=1 rtc=0 launchd_unsecure_cache=1 thermal=0 loader_return_after=60 epoch=1797647604 rd=md0
+jumping to f756e4a8
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea56000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native: 4096 bytes written to logdump, read back the same
+kernel returned: log at f7d78e00, 20665 bytes
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea56000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 6: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 6: OCS 0 resp 21 status 0 IS 400
+log: native: 24576 bytes written to logdump, read back the same
+
+== KERNEL LOG ==
+GenericARMPE: all 1 processors are running (R): the scheduler is told
+MiniFairPlay: the service is up
+board: haydn (Xiaomi Redmi K40 Pro+, sm8350): no features listed
+backlight: board haydn, backend none, level 600
+hakios: user exception esr=0x92000047 far=0x100024008 pc=0x100016034 lr=0x0 sp=0x16fdffb40 ia key zero
+hakios: user exception esr=0x92000047 far=0x100135720 pc=0x100016080 lr=0x10001607c sp=0x16fdffb40 ia key zero
+[r[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)hakios: user exception esr=0x92000007 far=0x100020df8 pc=0x100016744 lr=0x10001673c sp=0x16fdffb40 ia key zero
+[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 5): [H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 4): [H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 3): [H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 2): [H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 1): 
+[r[H[2Jhakios: user exception esr=0x92000047 far=0x100139790 pc=0x100016e54 lr=0x100016e44 sp=0x16fdffb40 ia key zero
+[1;71r[1;1H7[73;23H[47m[0m[37m----------------------[0m805:035 05:035 OC: OpenCore HakiOS 0.7.5
+05:035 00:000 OC: Booting HakiOS (RAM disk)
+05:035 00:000 OC: Board Xiaomi Redmi K40 Pro+
+05:035 00:000 OC: Date 2026-12-19 02:33:29 UTC
+  kernel     Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+  release    12377.121.6
+  board      haydn (Xiaomi Redmi K40 Pro+)
+  processors 1
+  memory     7935 MB
+  machine    arm64
+7[73;23H[47m    [0m[37m------------------[0m805:036 00:001 OC: Running OC/Tools/startup.sh
+--- opencore: begin ---
+--- $ ls /
+hakios: user exception esr=0x82000007 far=0x1000044b0 pc=0x1000044b0 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+drwxrwx---       224  .
+drwxrwx---       224  ..
+drwxrwx---        96  sbin
+drwxrwx---       128  etc
+drwxrwx---        64  mnt
+dr-xr-xr-x       905  dev
+drwxrwx---        64  tmp
+7[73;23H[47m        [0m[37m--------------[0m8--- $ df
+/: apfs from root_device, 4096 KB, 0 KB free, read only
+/dev: devfs from devfs, 39 KB, 0 KB free
+7[73;23H[47m             [0m[37m---------[0m8--- $ ps
+hakios: user exception esr=0x82000007 far=0x100012494 pc=0x100012494 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+  PID  PPID  UID  NAME
+    1     0    0  launchd
+    0     0    0  kernel_task
+7[73;23H[47m                 [0m[37m-----[0m8--- opencore: end ---
+7[73;23H[47m                      [0m[37m[0m805:040 00:004 OC: Handing over to the shell
+a shell on the console: help lists what it can do
+# 78
+--- kept lines (dtouch, hakios26, exec), again ---
+--- end of kept lines ---
+
+--- loader_return_after expired ---
+
+--- kernel message buffer ---
+[   21.790808]:  vm_cache_geometry_colors: 16
+[   21.790821]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   21.790844]: [processor_init] processor 0 belongs to processor set 0 of type 0
+[   21.791829]: kprintf initialized
+[   21.792123]: initialize_screen: b=DFC00000, w=00000438, h=00000960, r=000010E0, d=00000000
+[   21.792186]: pe_arm_init_interrupts: args: 0xfffffff007d02fa0
+[   21.792198]: pe_arm_map_interrupt_controller: soc_phys:  0x400000
+[   21.792209]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[   21.792224]: pe_arm_init_debug: failed to find cpu-debug-interface
+[   21.792327]: gic: v3, distributor 0xfffffff21f264000, cpu 0's redistributor 0xfffffff21f274000, virtual timer on PPI 27
+[   21.792361]: Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+[   21.792390]: scale_setup: max_mem_actual 0x1eff00000 sane_size 0x1eb383000 serverperfmode 0 scale 2 base 512 -> task_max 1024 thread_max 5120
+[   21.974995]: pmap_startup() init/release time: 173871 microsec
+[   21.975038]: vm_page_bootstrap: 501017 free pages, 6823 wired pages
+[   21.987739]: VM bootstrap: 60 maps, 256 entries and 64 nodes available
+[   21.987761]: Enable all vm_debug options with boot-arg vm_debug=1
+[   21.987842]: Maximum number of VM swap files: 5
+[   21.988061]: gIOKitPageableFixed     : 0xfffffff22278c000 - 0xfffffff28278c000 (1536M)
+[   21.988082]: kmem_data_private_range : 0xfffffff28278c000 - 0xfffffff2ed4d0000 (1709M)
+[   21.988097]: bufferhdr               : 0xfffffff2ed4d0000 - 0xfffffff2ed9c8000 (5088K)
+[   21.988111]: ipc_kernel_copy_map     : 0xfffffff2ed9c8000 - 0xfffffff2ee1c8000 (8M)
+[   21.988125]: ipc_kernel_map          : 0xfffffff2ee1c8000 - 0xfffffff2f01c8000 (32M)
+[   21.988138]: kmem_data_shared_range  : 0xfffffff2f01c8000 - 0xfffffff35af0c000 (1709M)
+[   21.988152]: kmem_io                 : 0xfffffff35af0c000 - 0xfffffff39af0c000 (1024M)
+[   21.988166]: compressor              : 0xfffffff39af0c000 - 0xfffffff58ae48000 (7G)
+[   21.988180]: mb                      : 0xfffffff58ae48000 - 0xfffffff590e48000 (96M)
+[   21.988193]: kmem_ptr_range_0        : 0xfffffff590e48000 - 0xfffffff5fbb8c000 (1709M)
+[   21.988207]: zone_meta               : 0xfffffff5fbb8c000 - 0xfffffff5feab4000 (47M)
+[   21.988221]: zones                   : 0xfffffff5feab4000 - 0xfffffffbfeab4000 (24G)
+[   21.988234]: bsd_pageable            : 0xfffffffbfeab4000 - 0xfffffffbffcfc000 (18M)
+[   21.988256]: vm: "vm_compressor_mode" is 2
+[   21.988333]: zone_init: map VM    0xfffffff5feab4000:0xfffffff6e5118000 (3686M, 3686M usable)
+[   21.988365]: zone_init: map RO    0xfffffff6e5118000:0xfffffff731dec000 (1228M, 1228M usable)
+[   21.988396]: zone_init: map GEN0  0xfffffff731dec000:0xfffffff818450000 (3686M, 3686M usable)
+[   21.988426]: zone_init: map GEN1  0xfffffff818450000:0xfffffff8feab4000 (3686M, 3686M usable)
+[   21.988456]: zone_init: map GEN2  0xfffffff8feab4000:0xfffffff9e511c000 (3686M, 3686M usable)
+[   21.988486]: zone_init: map GEN3  0xfffffff9e511c000:0xfffffffacb784000 (3686M, 3686M usable)
+[   21.988526]: zone_init: map DATA  0xfffffffacb784000:0xfffffffbfeab4000 (4915M, 4915M usable)
+[   21.988554]: zone_init: metadata  0xfffffff5fbb9c000:0xfffffff5fd39c000 (24M)
+[   21.988569]: zone_init: metabits  0xfffffff5fd39c000:0xfffffff5feaa4000 (23M)
+[   21.988582]: zone_init: extra     0:0 (0B)
+[   21.988950]: Unable to find vm tag  for btlog
+[   21.989038]: VM bootstrap done: 58 maps, 232 entries and 60 nodes left
+[   22.009019]: IOKit IOMD setownership ENABLED
+[   22.009037]: ATM subsystem is initialized
+[   22.010515]: standard timeslicing quantum is 10000 us
+[   22.010525]: standard background quantum is 2500 us
+[   22.010549]: Scheduler: Default of edge
+[   22.010557]: Setting scheduler priority decay band limit 18
+[   22.010862]: Long logs support configured: size: 16384
+[   22.010874]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[   22.010893]: OSLog stream verification: 0
+[   22.011336]: Firehose configured: 16 chunks, 8 io pages
+[   22.011556]: Log queues configured: slot count: 9, per-slot size: 32768, total size: 294912
+[   22.011576]: [trap_telemetry] trap_telemetry_init
+[   22.012040]: BANK subsystem is initialized
+[   22.012200]: mig_table_max_displ = 90 mach_kobj_count = 381
+[   22.012767]: EXT_PANICLOG: Initializing list
+[   22.018880]: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+[   22.018905]: EXT_PANICLOG: Initializing list
+[   22.018917]: kdp_core zlib memory 0x8000
+[   22.019094]: Registered coredump handler for kernel
+[   22.019104]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[   22.019121]: Initializing serial KDP
+[   22.033363]: iBoot version: iBoot-8422.100.650
+[   22.033456]: iBoot Stage 2 version: 
+[   22.042057]: IONVRAM.cpp:start:1447 - ...
+[   22.042336]: IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+[   22.042510]: IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[   22.042904]: IONVRAMCHRPHandler.cpp:unserializeImage:487 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x1fd0, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[   22.043344]: IONVRAMCHRPHandler.cpp:unserializeVariables:584 - _commonSize 0x1fd0, _systemSize 0
+[   22.043570]: IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+[   22.044406]: minicrypto: registered (md5, sha1, sha2, hmac, aes-ecb/cbc/ctr, hmac-drbg prng); no xts/gcm, no RSA; des, 3des and chacha20-poly1305 refused
+[   22.044780]: ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+[   22.045250]: vm: creating swapout thread
+[   22.045364]: vm: creating swapfile creation thread
+[   22.045501]: vm: creating swapfile GC thread
+[   22.045703]: lockdown_mode: lockdown mode in nvram is off
+[   22.046002]: calling mpo_policy_init for vnguard
+[   22.046105]: Security policy loaded: Guarded vnode policy (vnguard)
+[   22.046250]: calling mpo_policy_init for AMFI
+[   22.046337]: Security policy loaded: Apple Mobile File Integrity (stand-in) (AMFI)
+[   22.046515]: calling mpo_policy_init for Sandbox
+[   22.046608]: Security policy loaded: Seatbelt sandbox policy (stand-in) (Sandbox)
+[   22.054654]: No POST boot-arg set.
+[   22.058441]: PMRD: PMTraceWorker 0x518c034deaed8d1f
+[   22.059476]: PMRD: power event 7 args 0x518c03509e03bd2f 0x0
+[   22.060340]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[   22.060488]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[   22.060533]: IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+[   22.060699]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   22.060709]: PMRD: sysPowerDownHandler cap f -> f (flags 1)
+[   22.060769]: IOServicePH::systemPowerChange to 0x30
+[   22.060923]: PMRD: power event 7 args 0x518c03509e03bb4f 0x0
+[   22.061232]: IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+[   22.061396]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   22.061404]: PMRD: sysPowerDownHandler cap f -> f (flags 2)
+[   22.061419]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[   22.061440]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[   22.061447]: PMRD: Force re-evaluating aggressiveness
+[   22.061455]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[   22.061481]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[   22.061491]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   22.061501]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x40064
+[   22.061524]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   22.061539]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0, _aotNow 0
+[   22.061551]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 50008)
+[   22.061573]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[   22.061582]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   22.061600]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x50008
+[   22.061609]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   22.065125]: GenericARMPE: platform "device-tree"
+[   22.065522]: cpu_start() cpu: 0
+[   22.065584]: GenericARMCPU: cpu 0 (phys id 0x0) registered
+[   22.065986]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[   22.066272]: bsd_init: calling kauth_init
+[   22.066291]: bsd_init: calling process_name
+[   22.066301]: bsd_init: calling get_bsdthread_info
+[   22.066307]: MAC Framework successfully initialized
+[   22.066673]: bsd_init: calling chgproccnt
+[   22.066682]: bsd_init: calling kmem_suballoc
+[   22.066707]: bsd_init: calling bsd_bufferinit
+[   22.071654]: using 10060 buffer headers and 7078 cluster IO buffer headers
+[   22.071969]: bsd_init: calling IOKitInitializeTime
+[   22.072139]: clock_initialize_calendar system does not have monotonic clock
+[   22.072154]: bsd_init: calling vfsinit
+[   22.073503]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[   22.073796]: bsd_init: calling proc_uuid_policy_init()
+[   22.073806]: bsd_init: calling mbinit
+[   22.073824]: mbinit: done [96 MB total pool size, (64/32) split]
+[   22.073975]: bsd_init: calling knote_init
+[   22.073982]: bsd_init: calling eventhandler_init
+[   22.073989]: bsd_init: calling aio_init
+[   22.073994]: New aio workqueue implementation selected
+[   22.074367]: bsd_init: calling pshm_cache_init
+[   22.074374]: bsd_init: calling psem_cache_init
+[   22.074665]: bsd_init: calling nwk_wq_init
+[   22.074722]: bsd_init: calling dlil_init
+[   22.074742]: SK: netagent is enabled by default for this platform
+[   22.075376]: DLIL: running SUM16 self-tests ... PASSED
+[   22.078235]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[   22.078782]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[   22.079027]: bsd_init: calling socketinit
+[   22.079046]: bsd_init: calling domaininit
+[   22.079886]: igmp_init: initializing
+[   22.080069]: mld_init: initializing
+[   22.080208]: bsd_init: calling skywalk_init
+[   22.080369]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 65536], usr_buf_seg_size 16384
+[   22.084249]: SK[0]: nx_fsw_prov_init               initializing com.apple.nexus.flowswitch
+[   22.084263]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007cdd990 (com.apple.nexus.flowswitch) dom flowswitch
+[   22.084299]: SK[0]: nx_upipe_prov_init             initializing com.apple.nexus.upipe
+[   22.084309]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007cdf040 (com.apple.nexus.upipe) dom upipe
+[   22.084340]: SK[0]: nx_kpipe_prov_init             initializing com.apple.nexus.kpipe
+[   22.084350]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007cdfa58 (com.apple.nexus.kpipe) dom kpipe
+[   22.084381]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif
+[   22.084390]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007cde438 (com.apple.nexus.netif) dom netif
+[   22.084421]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif.compat
+[   22.084429]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007cde548 (com.apple.nexus.netif.compat) dom netif
+[   22.084743]: SK[0]: ch_redzone_init                __ch_umd_redzone_cookie: 0x951f6ccb859c7db8
+[   22.084973]: SK[0]: netns_init                     initializing global namespaces
+[   22.085062]: SK[0]: netns_init                     initialized netns
+[   22.085089]: SK[0]: protons_init                   initialized protons
+[   22.085097]: SK[0]: flowidns_init                  initialized flow ID namespace
+[   22.085143]: Skywalk: running self-tests
+[   22.085148]: Skywalk: sk_copy64_8 ... PASSED
+[   22.085156]: Skywalk: sk_copy32_8 ... PASSED
+[   22.085164]: Skywalk: sk_copy64_16 ... PASSED
+[   22.085172]: Skywalk: sk_copy32_16 ... PASSED
+[   22.085179]: Skywalk: sk_copy64_20 ... PASSED
+[   22.085187]: Skywalk: sk_copy64_24 ... PASSED
+[   22.085195]: Skywalk: sk_copy64_32 ... PASSED
+[   22.085202]: Skywalk: sk_copy32_32 ... PASSED
+[   22.085210]: Skywalk: sk_copy64_40 ... PASSED
+[   22.085218]: Skywalk: sk_copy64_64x ... PASSED
+[   22.085225]: Skywalk: sk_copy64_32x ... PASSED
+[   22.085233]: Skywalk: sk_copy64_8x ... PASSED
+[   22.085241]: Skywalk: sk_copy64_4x ... PASSED
+[   22.085249]: Skywalk: sk_zero_16 ... PASSED
+[   22.085256]: Skywalk: sk_zero_32 ... PASSED
+[   22.085264]: Skywalk: sk_zero_48 ... PASSED
+[   22.085272]: Skywalk: sk_zero_128 ... PASSED
+[   22.085344]: Skywalk: memcmp mask ... PASSED
+[   22.087275]: bsd_init: calling memorystatus_init
+[   22.087568]: bsd_init: calling sysctl_mib_init
+[   22.087578]: bsd_init: calling bsd_autoconf
+[   22.087584]: bsd_autoconf: calling kminit
+[   22.092839]: bsd_init: calling loopattach
+[   22.092961]: ifclassq instance 0xfffffff8183f1000 createdigmp_domifattach: called for ifp lo
+[   22.093028]: igmp_domifattach: allocated igmp_ifinfo for ifp lo
+[   22.093037]: mld_domifattach: called for ifp lo0
+[   22.093050]: mld_domifattach: allocated mld_ifinfo for ifp lo0
+[   22.093058]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[   22.093343]: lo0: attached
+[   22.093354]: bsd_init: calling ether_family_init
+[   22.093411]: SK[0]: nxdom_prov_ext_init            initializing com.apple.feth
+[   22.093422]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff9e5263820 (com.apple.feth) dom netif
+[   22.093501]: SK[0]: nxdom_prov_ext_init            initializing com.apple.headless
+[   22.093512]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff9e5263900 (com.apple.headless) dom netif
+[   22.093590]: SK[0]: nxdom_prov_ext_init            initializing com.apple.utun
+[   22.093601]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff9e5263c80 (com.apple.utun) dom netif
+[   22.093644]: SK[0]: nxdom_prov_ext_init            initializing com.apple.ipsec
+[   22.093659]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff9e5261440 (com.apple.ipsec) dom netif
+[   22.093731]: SK[0]: nxdom_prov_ext_init            initializing com.apple.redirect
+[   22.093743]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff9e5263f20 (com.apple.redirect) dom netif
+[   22.093759]: kctl_test_init ctl_sendsize 262144 ctl_recvsize 2097152kctl_test_register: OK kctlref 0xb000b kctlid b ctl_sendsize 262144 ctl_recvsize 2097152bsd_init: calling net_init_run
+[   22.093837]: skip attaching fsw to lo0 using legacy TX model
+[   22.094263]: Reinit'd ND information for interface lo0
+[   22.094410]: bsd_init: calling inittodr
+[   22.094418]: bsd_init: calling setconf
+[   22.095230]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   22.095907]: Added memory device md0/rmd0 (01000000/0E000000) at FFFFFFF00872C000 for 0000000000400000
+[   22.096151]: BSD root: md0, major 1, minor 0
+[   22.096249]: bsd_init: vfs_mountroot
+[   22.096573]: spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x0), isssd is (0)
+[   22.097561]: apfs: device 1,0: requests to it are taken one by one (apfs_cheap=0: put together)
+[   22.097784]: apfs: 1 thread on a request of many pieces (0 helpers)
+[   22.098131]: apfs: volume 0 "Root" of container 0 (at 0 MB): 6 files, 6 directories, 52 blocks of 4096 used
+[   22.099908]: MiniIOMobileFramebuffer: display 1125x2436 on a panel of 1080x2400 (4320 bytes per row)
+[   22.100145]: MiniIOMobileFramebuffer: panel scan: no readout counters on this board: frames written at once
+[   22.102220]: bsd_init: calling VFS_ROOT
+[   22.102252]: bsd_init: calling devfs_kernel_mount
+[   22.103093]: board: haydn (Xiaomi Redmi K40 Pro+, sm8350): no features listed
+[   22.103335]: backlight: board haydn, backend none, level 600
+[   22.103527]: bsd_init: calling siginit
+[   22.103535]: bsd_init: calling bsd_utaskbootstrap
+[   22.104311]: bsd_init: calling mountroot_post_hook
+[   22.104331]: bsd_init: done
+[   22.104338]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   22.104681]: vm: initializing swap
+[   22.104748]: vm: starting swapout thread
+[   22.104832]: vm: starting swapfile creation thread
+[   22.104938]: vm: starting swapfile GC thread
+[   22.105030]: VM Swap Subsystem is ON
+[   22.105309]: Failed to open swap file 2
+[   22.105390]: low swap: failed to create swapfile
+[   22.105396]: low swap: failed to create swapfile
+[   22.105588]: No POST boot-arg set.
+[   22.105654]: bsd_init: bsd_do_post - done
+[   22.105787]: load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+[   22.106738]: load_init_program: attempting to load /sbin/launchd
+[   22.124074]: apfs: pagein asks for 32768 bytes at a time (page size 16384)
+[   72.051049]: memory: free 7847, files 0, programs 0, wired 86 (0 surfaces 0, ramfs 0), compressor 0 (holding 0) MB; available 7847, kills below 628 (the idle) and 314 (anybody)
+
+== END OF LOG ==

@@ -1,0 +1,539 @@
++--------------------------------------------------+
+|  HakiOS                                          |
++--------------------------------------------------+
+  Open XNU boot environment  /  POCO X5 Pro
+
+XNULOADER v3  |  UEFI recovery
+CurrentEL=1 MIDR=412fd050 MMFR0=101122 CNTFRQ=19200000 image=37f060000
+display 1080 x 2400 at dfc00000
+platform haydn
+watchdog: status ret=0 ctl=0 since_pet=51d2; set_time=0 enable=0 pet=0
+payload entry 'loader.efi' size 16800
+payload entry 'kernel' size 128a570
+payload entry 'ramdisk' size 400000
+payload entry 'cmdline' size e5
+kernel va fffffff007004000..fffffff00872e570 entry fffffff00756e4a8
+largest free block f4000000 size 28a000000
+phys window f4000000 size 1f0000000, claim status 0
+low DMA memory e8000000
+kernel loaded at pa f7004000..f8730000
+pac: the kernel has no __DATA,__pac_keys section: no keys, nothing to sign
+ramdisk at pa f8730000 size 400000
+log: BlockIO locate 14, ConnectAll 0/0 ok, retry 14
+return slot patched at f756f7f0, checkpoint 0
+identity: serial number <redacted>, ECID <redacted> (a random one: another device at every boot; identity= keeps one, tools/identity.py)
+cores for the kernel, in the order it takes them: 0 100 200 300 400 500 600 700
+device tree f8b30000 len 3e84, boot_args f8b40000, top f8b44000
+cmdline: debug=0x8 lowdma=0xe8000000 lowdma_mb=128 hv_wdt_pet=1 -v cpus=8 console_screen=1 console_scale=1 touchscreen=1 fts_spi_hz=6000000 fts_bitbang=1 buttons=1 rtc=1 cpufreq=1 thermal=2 launchd_unsecure_cache=1 ddr=2 backlight=2 bl_level=200 loader_return_after=60 epoch=1797655813 rd=md0
+jumping to f756e4a8
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea52000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native: 4096 bytes written to logdump, read back the same
+kernel returned: log at f7d7ce00, 37771 bytes
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea52000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 10: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 10: OCS 0 resp 21 status 0 IS 400
+log: native: 40960 bytes written to logdump, read back the same
+
+== KERNEL LOG ==
+hakios: psci_smp_init: secondary-entry not found, size 0, 0x0
+hakios: psci CPU_ON cpu 1 (MPIDR 0x100) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 2 (MPIDR 0x200) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 3 (MPIDR 0x300) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 4 (MPIDR 0x400) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 5 (MPIDR 0x500) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 6 (MPIDR 0x600) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 7 (MPIDR 0x700) at 0xf756e000, kernel entry 0xf756e000
+GenericARMPE: all 8 processors are running (RRRRRRRR): the scheduler is told
+MiniFairPlay: the service is up
+board: haydn (Xiaomi Redmi K40 Pro+, sm8350): cpufreq-epss ddr-rpmh buttons-pmic touch-ft3658u torch-pm8350c
+ddr: memory bandwidth vote 16383 on MC0 (0x50000) and SH0 (0x50004)
+cpufreq: group 0 (4 of our cores): row 12 -> 15 of the frequency table, 1804 MHz
+cpufreq: group 0: the rows' core counts 4444444444444444
+cpufreq: group 1 (3 of our cores): row 0 -> 15 of the frequency table, 2419 MHz
+cpufreq: group 1: the rows' core counts 4444444444444444
+cpufreq: group 2 (1 of our cores): row 0 -> 18 of the frequency table, 2841 MHz
+cpufreq: group 2: the rows' core counts 4444444444444444444
+cpufreq: on core 0 a loop ran at 332, now at 401
+fts: serial engine at 0xa8c000; reset gpio22, IRQ gpio23; io supply ldoc2, analog enable gpio132
+buttons: step 1: map the PMIC arbiter (0xc440000, 0xc40a000, 0xe600000) and read its version
+buttons: PMIC arbiter version 0x50020000, 512 channels
+buttons: step 2: look through the arbiter's table for the channels of the two peripherals
+buttons: channel 83 is the PMK8350's power-on block (0x1001300); written by system 0, which also gets its interrupts
+fts: regulator ldoc2 at 0x42600: 1800 mV
+rtc: the PMK8350's RTC (slave 0, registers 0x6100, channel 71, type 0x7) reads 2444918 s; the calendar reads 1797655813, 1795210895 s more: hw.rtc_seconds
+buttons: channel 117 is GPIO6 of the PM8350 (0x1018d00); written by system 0, which also gets its interrupts
+backlight: board haydn, backend dcs, level 200
+backlight: dcs: DSI controller at 0xae94000: version 2.5 (0x20050000), ctrl 0x1f5 (on, command), status 0x5, dma ctrl 0x14000000, int 0x500
+buttons: step 3: the first transfers on the SPMI bus
+buttons: next: read the type of the PMK8350's power-on block through channel 83 (2 registers, 0x1304)
+buttons: the PMK8350's power-on block says type 0x1, subtype 0x9 (the read took 12 us)
+buttons: ... a power-on block of generation 3: power in bit 7 of its status, volume down in bit 6
+buttons: next: read the type of GPIO6 of the PM8350 through channel 117 (2 registers, 0x8d04)
+buttons: GPIO6 of the PM8350 says type 0x10, subtype 0x11 (the read took 10 us)
+buttons: step 4: how the keys' inputs are set up
+buttons: next: read the status and the interrupt setup of the PMK8350's power-on block (registers 0x1310 to 0x1319)
+buttons: power-on block: status 0x10 (power released, volume down released); interrupts: edge 0, high 0, low 0, enabled 0, latched 0, pending 0
+buttons: next: read the setup and the level of GPIO6 of the PM8350 (registers 0x8d40 to 0x8d47, 0x8d10)
+buttons: volume up's pin: mode 0 (input), supply 1, pull 0 (up), enabled; registers 0x40.. = 00 01 00 00 00 01 80 00; level high (released)
+buttons: step 5: watching power volume-up volume-down, every 16 ms: power is the side button
+fts: GPIO SPI forced (fts_bitbang=1); trying GPIO SPI mode 0
+backlight: dcs: the panel's brightness is ours: 2 to 2047, 2 bytes MSB first, command mode
+thermal: haydn: trip 70.0 C, clear 62.0 C, critical 95.0 C; the groups at rows 15 15 18, floors 8 4 3
+tl: h at 23727651 hottest 368 sensor 1 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 36.8 C
+hakios: user exception esr=0x92000047 far=0x100024008 pc=0x100016034 lr=0x0 sp=0x16fdffb40 ia key zero
+hakios: user exception esr=0x92000047 far=0x100135720 pc=0x100016080 lr=0x10001607c sp=0x16fdffb40 ia key zero
+[r[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)hakios: user exception esr=0x92000007 far=0x100020df8 pc=0x100016744 lr=0x10001673c sp=0x16fdffb40 ia key zero
+[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 5): fts: FT3658U ID 0x5652, firmware 0x1d, SPI mode 0, 6000000 Hz requested
+fts: GPIO SPI ready: MISO gpio48, MOSI gpio49, CLK gpio50, CS gpio51
+fts: touchscreen ready, 1080x2400, ten contacts; polling at 125 Hz
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 4): tl: h at 24742248 hottest 365 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 3): tl: h at 25743324 hottest 365 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 26744394 hottest 365 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 2): tl: h at 27744465 hottest 408 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore 0.7.5)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[5;1H  3. Restart[6;1H  4. Shut Down[8;1HChoose the OS (default 1, timeout 1): tl: h at 28745533 hottest 371 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+
+[r[H[2Jhakios: user exception esr=0x92000047 far=0x100139790 pc=0x100016e54 lr=0x100016e44 sp=0x16fdffb40 ia key zero
+[1;146r[1;1H7[148;46H[47m[0m[37m---------------------------------------------[0m805:022 05:022 OC: OpenCore HakiOS 0.7.5
+05:022 00:000 OC: Booting HakiOS (RAM disk)
+05:022 00:000 OC: Board Xiaomi Redmi K40 Pro+
+05:022 00:000 OC: Date 2026-12-19 04:50:18 UTC
+  kernel     Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+  release    12377.121.6
+  board      haydn (Xiaomi Redmi K40 Pro+)
+  processors 8
+  memory     7935 MB
+  machine    arm64
+7[148;46H[47m         [0m[37m------------------------------------[0m805:023 00:000 OC: Running OC/Tools/startup.sh
+--- opencore: begin ---
+--- $ ls /
+hakios: user exception esr=0x82000007 far=0x1000044b0 pc=0x1000044b0 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+drwxrwx---       224  .
+drwxrwx---       224  ..
+drwxrwx---        96  sbin
+drwxrwx---       128  etc
+drwxrwx---        64  mnt
+dr-xr-xr-x       905  dev
+drwxrwx---        64  tmp
+7[148;46H[47m                  [0m[37m---------------------------[0m8--- $ df
+/: apfs from root_device, 4096 KB, 0 KB free, read only
+/dev: devfs from devfs, 39 KB, 0 KB free
+7[148;46H[47m                           [0m[37m------------------[0m8--- $ ps
+hakios: user exception esr=0x82000007 far=0x100012494 pc=0x100012494 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+  PID  PPID  UID  NAME
+    1     0    0  launchd
+    0     0    0  kernel_task
+7[148;46H[47m                                    [0m[37m---------[0m8--- opencore: end ---
+7[148;46H[47m                                             [0m[37m[0m805:024 00:000 OC: Handing over to the shell
+a shell on the console: help lists what it can do
+# 78tl: h at 29746605 hottest 368 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 30747671 hottest 368 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 31748737 hottest 371 sensor 7 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 32749810 hottest 368 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: k 1120 looks (0 while the interface moved), 0 times the small cores taken, 1 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 33750882 hottest 371 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 37.1 C
+buttons: so far 0 presses of power, 0 of volume up, 0 of volume down; now none held; 1256 reads of the bus, 10 us each (the longest 13), 0 failed
+tl: h at 34751971 hottest 428 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 35753037 hottest 371 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 36754105 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 37755178 hottest 371 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 38756242 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 39757306 hottest 371 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 40758388 hottest 371 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 41759460 hottest 381 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 42760523 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: k 1120 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 43761587 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 37.5 C
+tl: h at 44762679 hottest 371 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 45763765 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 46764829 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 47765894 hottest 375 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 48766961 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 49768033 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 50769098 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 51769165 hottest 455 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 52770235 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: k 1120 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 53771300 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 37.5 C
+tl: h at 54772385 hottest 375 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 55773456 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 56774531 hottest 378 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 57775598 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 58776248 hottest 378 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 59776861 hottest 375 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 60777931 hottest 378 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 61778998 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 62780061 hottest 381 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: k 1119 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 63781135 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 37.5 C
+tl: h at 64782224 hottest 378 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 65783287 hottest 375 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 66784234 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 67785305 hottest 378 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 68786371 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 69786963 hottest 378 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 70788037 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 71789108 hottest 375 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 72790172 hottest 401 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+
+--- kept lines (dtouch, hakios26, exec), again ---
+--- end of kept lines ---
+tl: k 1119 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 73791238 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 37.8 C
+tl: h at 74792327 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 75793397 hottest 378 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 76794465 hottest 378 sensor 1 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 77795530 hottest 381 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 78796601 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 79797291 hottest 375 sensor 5 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 80798356 hottest 378 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 81799422 hottest 378 sensor 12 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 82800350 hottest 381 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+
+--- loader_return_after expired ---
+ddr: memory bandwidth vote 1024 for the loader: done
+fts: regulator ldoc2: vote withdrawn
+fts: powered off: in reset, clock votes 0 dropped, pins as found
+backlight: at the run's end: the panel back at 276
+
+--- kernel message buffer ---
+[   23.219754]:  vm_cache_geometry_colors: 16
+[   23.219769]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   23.219813]: [processor_init] processor 0 belongs to processor set 0 of type 0
+[   23.220894]: kprintf initialized
+[   23.221201]: initialize_screen: b=DFC00000, w=00000438, h=00000960, r=000010E0, d=00000000
+[   23.221271]: pe_arm_init_interrupts: args: 0xfffffff007d06fa0
+[   23.221285]: pe_arm_map_interrupt_controller: soc_phys:  0x400000
+[   23.221299]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[   23.221319]: pe_arm_init_debug: failed to find cpu-debug-interface
+[   23.221455]: gic: v3, distributor 0xfffffff239864000, cpu 0's redistributor 0xfffffff239874000, virtual timer on PPI 27
+[   23.221505]: Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+[   23.221555]: scale_setup: max_mem_actual 0x1eff00000 sane_size 0x1eb37f000 serverperfmode 0 scale 2 base 512 -> task_max 1024 thread_max 5120
+[   23.405359]: pmap_startup() init/release time: 176733 microsec
+[   23.405401]: vm_page_bootstrap: 501010 free pages, 6830 wired pages
+[   23.418242]: VM bootstrap: 60 maps, 256 entries and 64 nodes available
+[   23.418265]: Enable all vm_debug options with boot-arg vm_debug=1
+[   23.418374]: Maximum number of VM swap files: 5
+[   23.418639]: mb                      : 0xfffffff23c4e8000 - 0xfffffff2424e8000 (96M)
+[   23.418660]: compressor              : 0xfffffff2424e8000 - 0xfffffff432424000 (7G)
+[   23.418677]: bsd_pageable            : 0xfffffff432424000 - 0xfffffff43366c000 (18M)
+[   23.418710]: zone_meta               : 0xfffffff43366c000 - 0xfffffff436594000 (47M)
+[   23.418759]: gIOKitPageableFixed     : 0xfffffff436594000 - 0xfffffff496594000 (1536M)
+[   23.418808]: kmem_io                 : 0xfffffff496594000 - 0xfffffff4d6594000 (1024M)
+[   23.418856]: ipc_kernel_copy_map     : 0xfffffff4d6594000 - 0xfffffff4d6d94000 (8M)
+[   23.418904]: kmem_ptr_range_0        : 0xfffffff4d6d94000 - 0xfffffff539110000 (1571M)
+[   23.418935]: kmem_data_private_range : 0xfffffff539110000 - 0xfffffff59b488000 (1571M)
+[   23.418959]: ipc_kernel_map          : 0xfffffff59b488000 - 0xfffffff59d488000 (32M)
+[   23.418989]: zones                   : 0xfffffff59d488000 - 0xfffffffb9d488000 (24G)
+[   23.419013]: bufferhdr               : 0xfffffffb9d488000 - 0xfffffffb9d980000 (5088K)
+[   23.419062]: kmem_data_shared_range  : 0xfffffffb9d980000 - 0xfffffffbffcf8000 (1571M)
+[   23.419114]: vm: "vm_compressor_mode" is 2
+[   23.419196]: zone_init: map VM    0xfffffff59d488000:0xfffffff683aec000 (3686M, 3686M usable)
+[   23.419229]: zone_init: map RO    0xfffffff683aec000:0xfffffff6d07c0000 (1228M, 1228M usable)
+[   23.419262]: zone_init: map GEN0  0xfffffff6d07c0000:0xfffffff7b6e24000 (3686M, 3686M usable)
+[   23.419293]: zone_init: map GEN1  0xfffffff7b6e24000:0xfffffff89d488000 (3686M, 3686M usable)
+[   23.419326]: zone_init: map GEN2  0xfffffff89d488000:0xfffffff983af0000 (3686M, 3686M usable)
+[   23.419358]: zone_init: map GEN3  0xfffffff983af0000:0xfffffffa6a158000 (3686M, 3686M usable)
+[   23.419402]: zone_init: map DATA  0xfffffffa6a158000:0xfffffffb9d488000 (4915M, 4915M usable)
+[   23.419450]: zone_init: metadata  0xfffffff43367c000:0xfffffff434e7c000 (24M)
+[   23.419484]: zone_init: metabits  0xfffffff434e7c000:0xfffffff436584000 (23M)
+[   23.419500]: zone_init: extra     0:0 (0B)
+[   23.420004]: Unable to find vm tag  for btlog
+[   23.420211]: VM bootstrap done: 58 maps, 232 entries and 60 nodes left
+[   23.443704]: IOKit IOMD setownership ENABLED
+[   23.443724]: ATM subsystem is initialized
+[   23.445434]: standard timeslicing quantum is 10000 us
+[   23.445445]: standard background quantum is 2500 us
+[   23.445476]: Scheduler: Default of edge
+[   23.445485]: Setting scheduler priority decay band limit 18
+[   23.445534]: [processor_init] processor 1 belongs to processor set 0 of type 0
+[   23.445577]: [processor_init] processor 2 belongs to processor set 0 of type 0
+[   23.445613]: [processor_init] processor 3 belongs to processor set 0 of type 0
+[   23.445649]: [processor_init] processor 4 belongs to processor set 1 of type 1
+[   23.445688]: [processor_init] processor 5 belongs to processor set 1 of type 1
+[   23.445724]: [processor_init] processor 6 belongs to processor set 1 of type 1
+[   23.445760]: [processor_init] processor 7 belongs to processor set 1 of type 1
+[   23.446037]: Long logs support configured: size: 16384
+[   23.446049]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[   23.446060]: OSLog stream verification: 0
+[   23.446308]: Firehose configured: 16 chunks, 8 io pages
+[   23.447880]: Log queues configured: slot count: 72, per-slot size: 32768, total size: 2359296
+[   23.447901]: [trap_telemetry] trap_telemetry_init
+[   23.448048]: BANK subsystem is initialized
+[   23.448243]: mig_table_max_displ = 90 mach_kobj_count = 381
+[   23.448826]: EXT_PANICLOG: Initializing list
+[   23.454888]: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+[   23.454913]: EXT_PANICLOG: Initializing list
+[   23.454927]: kdp_core zlib memory 0x8000
+[   23.455181]: Registered coredump handler for kernel
+[   23.455192]: Serial requested, consistent debug disabled or debug boot arg not present, configuring debugging over serial
+[   23.455209]: Initializing serial KDP
+[   23.470820]: iBoot version: iBoot-8422.100.650
+[   23.470916]: iBoot Stage 2 version: 
+[   23.479157]: IONVRAM.cpp:start:1447 - ...
+[   23.479433]: IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+[   23.479607]: IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[   23.480008]: IONVRAMCHRPHandler.cpp:unserializeImage:487 - NVRAM : commonPartitionOffset - 0x30, commonPartitionSize - 0x1fd0, systemPartitionOffset - 0xffffffff, systemPartitionSize - 0
+[   23.480447]: IONVRAMCHRPHandler.cpp:unserializeVariables:584 - _commonSize 0x1fd0, _systemSize 0
+[   23.480670]: IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+[   23.481527]: minicrypto: registered (md5, sha1, sha2, hmac, aes-ecb/cbc/ctr, hmac-drbg prng); no xts/gcm, no RSA; des, 3des and chacha20-poly1305 refused
+[   23.481892]: ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+[   23.482531]: vm: creating swapout thread
+[   23.482649]: vm: creating swapfile creation thread
+[   23.482786]: vm: creating swapfile GC thread
+[   23.482994]: lockdown_mode: lockdown mode in nvram is off
+[   23.483316]: calling mpo_policy_init for vnguard
+[   23.483420]: Security policy loaded: Guarded vnode policy (vnguard)
+[   23.483565]: calling mpo_policy_init for AMFI
+[   23.483653]: Security policy loaded: Apple Mobile File Integrity (stand-in) (AMFI)
+[   23.483831]: calling mpo_policy_init for Sandbox
+[   23.483925]: Security policy loaded: Seatbelt sandbox policy (stand-in) (Sandbox)
+[   23.492148]: No POST boot-arg set.
+[   23.496291]: PMRD: PMTraceWorker 0x6a24d767ae96697
+[   23.497410]: PMRD: power event 7 args 0x6a24d7761534587 0x0
+[   23.497825]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[   23.497950]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[   23.498360]: IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+[   23.498565]: IOServicePH::systemPowerChange to 0x30
+[   23.499015]: IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+[   23.499185]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[   23.499208]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[   23.499216]: PMRD: Force re-evaluating aggressiveness
+[   23.499224]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[   23.499243]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0, _aotNow 0
+[   23.499255]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 40008)
+[   23.499281]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[   23.499292]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.499310]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x40008
+[   23.499319]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.499447]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[   23.499460]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.499470]: PMRD: power event 7 args 0x6a24d7761533227 0x0
+[   23.499487]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[   23.499513]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   23.499523]: PMRD: sysPowerDownHandler cap 0 -> f (flags 0)
+[   23.499536]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   23.503067]: GenericARMPE: platform "device-tree"
+[   23.503470]: cpu_start() cpu: 0
+[   23.503537]: GenericARMCPU: cpu 0 (phys id 0x0) registered
+[   23.503843]: cpu_start() cpu: 1
+[   23.505399]: gic: v3, distributor 0xfffffff239864000, cpu 1's redistributor 0xfffffff239894000, virtual timer on PPI 27
+[   23.505413]: arm_cpu_init(): cpu 1 online
+[   23.506231]: GenericARMCPU: cpu 1 (phys id 0x100) registered
+[   23.506568]: cpu_start() cpu: 2
+[   23.507995]: gic: v3, distributor 0xfffffff239864000, cpu 2's redistributor 0xfffffff2398b4000, virtual timer on PPI 27
+[   23.508008]: arm_cpu_init(): cpu 2 online
+[   23.508821]: GenericARMCPU: cpu 2 (phys id 0x200) registered
+[   23.509094]: cpu_start() cpu: 3
+[   23.510437]: gic: v3, distributor 0xfffffff239864000, cpu 3's redistributor 0xfffffff2398d4000, virtual timer on PPI 27
+[   23.510449]: arm_cpu_init(): cpu 3 online
+[   23.511327]: GenericARMCPU: cpu 3 (phys id 0x300) registered
+[   23.511875]: cpu_start() cpu: 4
+[   23.515334]:  vm_cache_geometry_colors: 16
+[   23.515351]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   23.515413]: gic: v3, distributor 0xfffffff239864000, cpu 4's redistributor 0xfffffff2398f4000, virtual timer on PPI 27
+[   23.515425]: arm_cpu_init(): cpu 4 online
+[   23.516507]: GenericARMCPU: cpu 4 (phys id 0x400) registered
+[   23.516780]: cpu_start() cpu: 5
+[   23.518394]: gic: v3, distributor 0xfffffff239864000, cpu 5's redistributor 0xfffffff239914000, virtual timer on PPI 27
+[   23.518416]: arm_cpu_init(): cpu 5 online
+[   23.518968]: GenericARMCPU: cpu 5 (phys id 0x500) registered
+[   23.519239]: cpu_start() cpu: 6
+[   23.520861]: gic: v3, distributor 0xfffffff239864000, cpu 6's redistributor 0xfffffff239934000, virtual timer on PPI 27
+[   23.520883]: arm_cpu_init(): cpu 6 online
+[   23.521412]: GenericARMCPU: cpu 6 (phys id 0x600) registered
+[   23.521673]: cpu_start() cpu: 7
+[   23.525048]: gic: v3, distributor 0xfffffff239864000, cpu 7's redistributor 0xfffffff239954000, virtual timer on PPI 27
+[   23.525058]: arm_cpu_init(): cpu 7 online
+[   23.526199]: GenericARMCPU: cpu 7 (phys id 0x700) registered
+[   23.526457]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   23.526554]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[   23.526842]: bsd_init: calling kauth_init
+[   23.526860]: bsd_init: calling process_name
+[   23.526870]: bsd_init: calling get_bsdthread_info
+[   23.526875]: MAC Framework successfully initialized
+[   23.527766]: bsd_init: calling chgproccnt
+[   23.527776]: bsd_init: calling kmem_suballoc
+[   23.527801]: bsd_init: calling bsd_bufferinit
+[   23.528077]: MiniIOMobileFramebuffer: display 1125x2436 on a panel of 1080x2400 (4320 bytes per row)
+[   23.528319]: MiniIOMobileFramebuffer: panel scan: no readout counters on this board: frames written at once
+[   23.532815]: using 10060 buffer headers and 7078 cluster IO buffer headers
+[   23.533032]: bsd_init: calling IOKitInitializeTime
+[   23.533170]: clock_initialize_calendar system does not have monotonic clock
+[   23.533187]: bsd_init: calling vfsinit
+[   23.534301]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[   23.534467]: bsd_init: calling proc_uuid_policy_init()
+[   23.534477]: bsd_init: calling mbinit
+[   23.534497]: mbinit: done [96 MB total pool size, (64/32) split]
+[   23.534646]: bsd_init: calling knote_init
+[   23.534654]: bsd_init: calling eventhandler_init
+[   23.534662]: bsd_init: calling aio_init
+[   23.534668]: New aio workqueue implementation selected
+[   23.535191]: bsd_init: calling pshm_cache_init
+[   23.535200]: bsd_init: calling psem_cache_init
+[   23.535460]: bsd_init: calling nwk_wq_init
+[   23.535509]: bsd_init: calling dlil_init
+[   23.535531]: SK: netagent is enabled by default for this platform
+[   23.536434]: DLIL: running SUM16 self-tests ... PASSED
+[   23.538880]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[   23.539207]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[   23.539449]: bsd_init: calling socketinit
+[   23.539469]: bsd_init: calling domaininit
+[   23.539987]: igmp_init: initializing
+[   23.540169]: mld_init: initializing
+[   23.540312]: bsd_init: calling skywalk_init
+[   23.540464]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 65536], usr_buf_seg_size 16384
+[   23.543411]: SK[0]: nx_fsw_prov_init               initializing com.apple.nexus.flowswitch
+[   23.543424]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce1990 (com.apple.nexus.flowswitch) dom flowswitch
+[   23.543459]: SK[0]: nx_upipe_prov_init             initializing com.apple.nexus.upipe
+[   23.543469]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce3040 (com.apple.nexus.upipe) dom upipe
+[   23.543500]: SK[0]: nx_kpipe_prov_init             initializing com.apple.nexus.kpipe
+[   23.543510]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce3a58 (com.apple.nexus.kpipe) dom kpipe
+[   23.543541]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif
+[   23.543551]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce2438 (com.apple.nexus.netif) dom netif
+[   23.543583]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif.compat
+[   23.543592]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce2548 (com.apple.nexus.netif.compat) dom netif
+[   23.543668]: SK[0]: ch_redzone_init                __ch_umd_redzone_cookie: 0x41ca38ee25d1a26f
+[   23.543939]: SK[0]: netns_init                     initializing global namespaces
+[   23.544029]: SK[0]: netns_init                     initialized netns
+[   23.544056]: SK[0]: protons_init                   initialized protons
+[   23.544068]: SK[0]: flowidns_init                  initialized flow ID namespace
+[   23.544114]: Skywalk: running self-tests
+[   23.544120]: Skywalk: sk_copy64_8 ... PASSED
+[   23.544128]: Skywalk: sk_copy32_8 ... PASSED
+[   23.544136]: Skywalk: sk_copy64_16 ... PASSED
+[   23.544145]: Skywalk: sk_copy32_16 ... PASSED
+[   23.544152]: Skywalk: sk_copy64_20 ... PASSED
+[   23.544160]: Skywalk: sk_copy64_24 ... PASSED
+[   23.544168]: Skywalk: sk_copy64_32 ... PASSED
+[   23.544176]: Skywalk: sk_copy32_32 ... PASSED
+[   23.544184]: Skywalk: sk_copy64_40 ... PASSED
+[   23.544193]: Skywalk: sk_copy64_64x ... PASSED
+[   23.544201]: Skywalk: sk_copy64_32x ... PASSED
+[   23.544209]: Skywalk: sk_copy64_8x ... PASSED
+[   23.544217]: Skywalk: sk_copy64_4x ... PASSED
+[   23.544225]: Skywalk: sk_zero_16 ... PASSED
+[   23.544233]: Skywalk: sk_zero_32 ... PASSED
+[   23.544240]: Skywalk: sk_zero_48 ... PASSED
+[   23.544248]: Skywalk: sk_zero_128 ... PASSED
+[   23.544322]: Skywalk: memcmp mask ... PASSED
+[   23.546267]: bsd_init: calling memorystatus_init
+[   23.546673]: bsd_init: calling sysctl_mib_init
+[   23.546684]: bsd_init: calling bsd_autoconf
+[   23.546691]: bsd_autoconf: calling kminit
+[   23.551473]: bsd_init: calling loopattach
+[   23.551514]: ifclassq instance 0xfffffff7b6ea0e00 createdigmp_domifattach: called for ifp lo
+[   23.551575]: igmp_domifattach: allocated igmp_ifinfo for ifp lo
+[   23.551585]: mld_domifattach: called for ifp lo0
+[   23.551598]: mld_domifattach: allocated mld_ifinfo for ifp lo0
+[   23.551608]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[   23.551895]: lo0: attached
+[   23.551906]: bsd_init: calling ether_family_init
+[   23.551957]: SK[0]: nxdom_prov_ext_init            initializing com.apple.feth
+[   23.551976]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff983bb96e0 (com.apple.feth) dom netif
+[   23.552056]: SK[0]: nxdom_prov_ext_init            initializing com.apple.headless
+[   23.552070]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff983bbbc80 (com.apple.headless) dom netif
+[   23.552180]: SK[0]: nxdom_prov_ext_init            initializing com.apple.utun
+[   23.552192]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff983bb97c0 (com.apple.utun) dom netif
+[   23.552234]: SK[0]: nxdom_prov_ext_init            initializing com.apple.ipsec
+[   23.552249]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff983bb9a60 (com.apple.ipsec) dom netif
+[   23.552320]: SK[0]: nxdom_prov_ext_init            initializing com.apple.redirect
+[   23.552335]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff983bb81e0 (com.apple.redirect) dom netif
+[   23.552352]: kctl_test_init ctl_sendsize 262144 ctl_recvsize 2097152kctl_test_register: OK kctlref 0xb000b kctlid b ctl_sendsize 262144 ctl_recvsize 2097152bsd_init: calling net_init_run
+[   23.552429]: skip attaching fsw to lo0 using legacy TX model
+[   23.552985]: Reinit'd ND information for interface lo0
+[   23.553131]: bsd_init: calling inittodr
+[   23.553139]: bsd_init: calling setconf
+[   23.553407]: Added memory device md0/rmd0 (01000000/0E000000) at FFFFFFF008730000 for 0000000000400000
+[   23.553649]: BSD root: md0, major 1, minor 0
+[   23.553743]: bsd_init: vfs_mountroot
+[   23.554054]: spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x0), isssd is (0)
+[   23.555030]: apfs: device 1,0: requests to it are taken one by one (apfs_cheap=0: put together)
+[   23.555481]: apfs: 4 threads on a request of many pieces (3 helpers)
+[   23.555810]: apfs: volume 0 "Root" of container 0 (at 0 MB): 6 files, 6 directories, 52 blocks of 4096 used
+[   23.556111]: bsd_init: calling VFS_ROOT
+[   23.556144]: bsd_init: calling devfs_kernel_mount
+[   23.557436]: board: haydn (Xiaomi Redmi K40 Pro+, sm8350): cpufreq-epss ddr-rpmh buttons-pmic touch-ft3658u torch-pm8350c
+[   23.558297]: ddr: memory bandwidth vote 16383 on MC0 (0x50000) and SH0 (0x50004)
+[   23.585555]: cpufreq: group 0 (4 of our cores): row 12 -> 15 of the frequency table, 1804 MHz
+[   23.585734]: cpufreq: group 0: the rows' core counts 4444444444444444
+[   23.606894]: cpufreq: group 1 (3 of our cores): row 0 -> 15 of the frequency table, 2419 MHz
+[   23.607070]: cpufreq: group 1: the rows' core counts 4444444444444444
+[   23.628239]: cpufreq: group 2 (1 of our cores): row 0 -> 18 of the frequency table, 2841 MHz
+[   23.628415]: cpufreq: group 2: the rows' core counts 4444444444444444444
+[   23.633542]: cpufreq: on core 0 a loop ran at 332, now at 401
+[   23.633663]: cpufreq: every group at its top row (thermal=2 holds them back itself)
+[   23.633923]: cpufreq: small cores 0xf parked while the big ones (0xf0) have room (park_small=0: not)
+[   23.634033]: fts: serial engine at 0xa8c000; reset gpio22, IRQ gpio23; io supply ldoc2, analog enable gpio132
+[   23.634043]: buttons: step 1: map the PMIC arbiter (0xc440000, 0xc40a000, 0xe600000) and read its version
+[   23.634070]: buttons: PMIC arbiter version 0x50020000, 512 channels
+[   23.634074]: buttons: step 2: look through the arbiter's table for the channels of the two peripherals
+[   23.634317]: buttons: channel 83 is the PMK8350's power-on block (0x1001300); written by system 0, which also gets its interrupts
+[   23.635381]: fts: regulator ldoc2 at 0x42600: 1800 mV
+[   23.635522]: rtc: the PMK8350's RTC (slave 0, registers 0x6100, channel 71, type 0x7) reads 2444918 s; the calendar reads 1797655813, 1795210895 s more: hw.rtc_seconds
+[   23.635709]: buttons: channel 117 is GPIO6 of the PM8350 (0x1018d00); written by system 0, which also gets its interrupts
+[   23.636087]: backlight: board haydn, backend dcs, level 200
+[   23.636241]: backlight: dcs: DSI controller at 0xae94000: version 2.5 (0x20050000), ctrl 0x1f5 (on, command), status 0x5, dma ctrl 0x14000000, int 0x500
+[   23.636443]: buttons: step 3: the first transfers on the SPMI bus
+[   23.636447]: buttons: next: read the type of the PMK8350's power-on block through channel 83 (2 registers, 0x1304)
+[   23.636463]: buttons: the PMK8350's power-on block says type 0x1, subtype 0x9 (the read took 12 us)
+[   23.636466]: buttons: ... a power-on block of generation 3: power in bit 7 of its status, volume down in bit 6
+[   23.636469]: buttons: next: read the type of GPIO6 of the PM8350 through channel 117 (2 registers, 0x8d04)
+[   23.636483]: buttons: GPIO6 of the PM8350 says type 0x10, subtype 0x11 (the read took 10 us)
+[   23.636486]: buttons: step 4: how the keys' inputs are set up
+[   23.636489]: buttons: next: read the status and the interrupt setup of the PMK8350's power-on block (registers 0x1310 to 0x1319)
+[   23.636518]: buttons: power-on block: status 0x10 (power released, volume down released); interrupts: edge 0, high 0, low 0, enabled 0, latched 0, pending 0
+[   23.636524]: buttons: next: read the setup and the level of GPIO6 of the PM8350 (registers 0x8d40 to 0x8d47, 0x8d10)
+[   23.636553]: buttons: volume up's pin: mode 0 (input), supply 1, pull 0 (up), enabled; registers 0x40.. = 00 01 00 00 00 01 80 00; level high (released)
+[   23.636557]: buttons: step 5: watching power volume-up volume-down, every 16 ms: power is the side button
+[   23.652922]: fts: GPIO SPI forced (fts_bitbang=1); trying GPIO SPI mode 0
+[   23.717191]: backlight: dcs: the panel's brightness is ours: 2 to 2047, 2 bytes MSB first, command mode
+[   23.722434]: thermal: haydn: trip 70.0 C, clear 62.0 C, critical 95.0 C; the groups at rows 15 15 18, floors 8 4 3
+[   23.727655]: thermal: hottest sensor 36.8 C
+[   23.727660]: bsd_init: calling siginit
+[   23.727668]: bsd_init: calling bsd_utaskbootstrap
+[   23.728090]: bsd_init: calling mountroot_post_hook
+[   23.728098]: bsd_init: done
+[   23.728107]: No POST boot-arg set.
+[   23.728108]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   23.728110]: bsd_init: bsd_do_post - done
+[   23.728133]: load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+[   23.728403]: vm: initializing swap
+[   23.728407]: vm: starting swapout thread
+[   23.728411]: vm: starting swapfile creation thread
+[   23.728415]: load_init_program: attempting to load /sbin/launchd
+[   23.728416]: vm: starting swapfile GC thread
+[   23.728421]: VM Swap Subsystem is ON
+[   23.728428]: Failed to open swap file 2
+[   23.728433]: low swap: failed to create swapfile
+[   23.728434]: low swap: failed to create swapfile
+[   23.731486]: apfs: pagein asks for 32768 bytes at a time (page size 16384)
+[   23.859882]: fts: FT3658U ID 0x5652, firmware 0x1d, SPI mode 0, 6000000 Hz requested
+[   23.859920]: fts: GPIO SPI ready: MISO gpio48, MOSI gpio49, CLK gpio50, CS gpio51
+[   23.859953]: fts: touchscreen ready, 1080x2400, ten contacts; polling at 125 Hz
+[   33.750885]: thermal: hottest sensor 37.1 C
+[   34.229811]: buttons: so far 0 presses of power, 0 of volume up, 0 of volume down; now none held; 1256 reads of the bus, 10 us each (the longest 13), 0 failed
+[   43.761589]: thermal: hottest sensor 37.5 C
+[   53.771302]: thermal: hottest sensor 37.5 C
+[   63.781137]: thermal: hottest sensor 37.5 C
+[   73.486105]: memory: free 7837, files 0, programs 0, wired 92 (0 surfaces 0, ramfs 0), compressor 0 (holding 0) MB; available 7837, kills below 628 (the idle) and 314 (anybody)
+[   73.791240]: thermal: hottest sensor 37.8 C
+
+== END OF LOG ==
