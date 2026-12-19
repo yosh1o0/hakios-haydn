@@ -15,3 +15,5 @@ RAM-boot logs from 2026-12-19 (no partition flashed; log returned via the
 | [2026-12-19-ddr46-backlight.log](2026-12-19-ddr46-backlight.log) | DDR bandwidth vote + backlight DCS brightness / DDR 投票、背光 |
 | [2026-12-19-adsp51-battery.log](2026-12-19-adsp51-battery.log) | ADSP up, battmgr 49 % / 3.90 V / 32 °C matching Android / ADSP 电池读数 |
 | [2026-12-19-display54-panel-scan.log](2026-12-19-display54-panel-scan.log) | display-scan: panel refresh every 16482 µs, readout 8600 µs / 显示扫描通 |
+| [2026-12-19-gpu57-adreno-steps1-8.log](2026-12-19-gpu57-adreno-steps1-8.log) | GPU probe steps 1–4, 6–8: CX on, GMU alive 19.2 MHz, SMMU IDs / GPU 探针到 step 8 |
+| [2026-12-19-gpu58-adreno-step9.log](2026-12-19-gpu58-adreno-step9.log) | GPU probe step 9: SMMU context 0 readable, fsr=0 / GPU SMMU context 0 可读 |

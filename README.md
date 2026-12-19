@@ -29,6 +29,15 @@ Verified working on hardware (seen in logs / on device):
 - [x] Display scan (`display-scan`, `fb_scan=1`): panel readout counters live —
       a refresh every 16482 µs, read out in 8600 µs; frames go to the panel
       between its readouts (before: "no readout counters on this board")
+- [x] GPU probe (`gpu-a660`, `adreno=9 adreno_skip=32`): Adreno 660 board data
+      filled in, steps 1–4 and 6–9 pass — CX power domain on, GMU counter
+      counting at 19.2 MHz ("THE GPU BLOCK IS ALIVE"), GPU SMMU IDs readable
+      (6 streams / 7 contexts), SMMU translation context 0 registers readable
+      (cb0 sctlr=0x8320308, tcr=0x60014000, fsr=0, no fault). Step 5 frequency
+      counter calibration does not match on SM8350 (cxo measured 600 MHz; gcc
+      debug mux selection TBD), so it is skipped; GMU firmware/zap/3D core
+      (step 10+) not started. Haptic motor confirmed PM8350B hv-haptics (SPMI),
+      not the tree's AW86927 — no existing driver
 
 Not yet / known gaps:
 

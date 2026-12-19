@@ -29,11 +29,13 @@
       每 16482 µs 刷新一次、读出 8600 µs，帧在两次读出之间送面板
       （之前是 "no readout counters on this board"）
 
-- [x] GPU 探针（`gpu-a660`，`adreno=8 adreno_skip=32`）：Adreno 660 板级数据补齐，
-      step 1–4、6–8 通 —— CX 电源域打开、GMU 计数器 19.2 MHz 在走
-      （"THE GPU BLOCK IS ALIVE"）、GPU SMMU ID 可读（6 stream / 7 context）。
+- [x] GPU 探针（`gpu-a660`，`adreno=9 adreno_skip=32`）：Adreno 660 板级数据补齐，
+      step 1–4、6–9 通 —— CX 电源域打开、GMU 计数器 19.2 MHz 在走
+      （"THE GPU BLOCK IS ALIVE"）、GPU SMMU ID 可读（6 stream / 7 context）、
+      SMMU translation context 0 寄存器可读（cb0 sctlr=0x8320308、tcr=0x60014000、
+      fsr=0 无 fault）。
       step 5 频率计数器校准在 SM8350 上对不上（cxo 测出 600 MHz，gcc debug mux
-      选值待查），故跳过；GMU 固件/zap/3D core（step 9+）未开始。
+      选值待查），故跳过；GMU 固件/zap/3D core（step 10+）未开始。
       马达确认是 PM8350B 的 hv-haptics（SPMI），不是树里的 AW86927，无现成驱动
 
 未通 / 已知缺口：
