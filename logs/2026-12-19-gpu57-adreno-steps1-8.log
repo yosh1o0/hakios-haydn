@@ -1,0 +1,1195 @@
++--------------------------------------------------+
+|  HakiOS                                          |
++--------------------------------------------------+
+  Open XNU boot environment  /  POCO X5 Pro
+
+XNULOADER v3  |  UEFI recovery
+CurrentEL=1 MIDR=412fd050 MMFR0=101122 CNTFRQ=19200000 image=37f060000
+display 1080 x 2400 at dfc00000
+platform haydn
+watchdog: status ret=0 ctl=0 since_pet=4876; set_time=0 enable=0 pet=0
+payload entry 'loader.efi' size 16800
+payload entry 'kernel' size 128a588
+payload entry 'ramdisk' size 1845000
+payload entry 'cmdline' size 118
+kernel va fffffff007004000..fffffff00872e588 entry fffffff00756e4a8
+largest free block f4000000 size 28a000000
+phys window f4000000 size 1f0000000, claim status 0
+low DMA memory e8000000
+kernel loaded at pa f7004000..f8730000
+pac: the kernel has no __DATA,__pac_keys section: no keys, nothing to sign
+ramdisk at pa f8730000 size 1848000
+log: BlockIO locate 14, ConnectAll 0/0 ok, retry 14
+return slot patched at f756f7f0, checkpoint 0
+identity: serial <redacted>
+cores for the kernel, in the order it takes them: 0 100 200 300 400 500 600 700
+device tree f9f78000 len 3e84, boot_args f9f88000, top f9f8c000
+cmdline: debug=0x8 lowdma=0xe8000000 lowdma_mb=128 hv_wdt_pet=1 -v cpus=8 console_screen=1 console_scale=1 touchscreen=1 fts_spi_hz=6000000 fts_bitbang=1 buttons=1 rtc=1 cpufreq=1 thermal=2 launchd_unsecure_cache=1 ddr=2 backlight=2 bl_level=200 adsp=1 battmgr=2 fb_scan=1 adreno=8 adreno_skip=32 loader_return_after=60 epoch=1797660685 rd=md0
+jumping to f756e4a8
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea49000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native: 4096 bytes written to logdump, read back the same
+kernel returned: log at f7d7ce00, 83940 bytes
+log: native UFS: CAP 1587031f HCE 1 HCS 10f IS 400 list 0:9ea49000 RSR 1 DBR 0
+log: native cmd 28 lba 1 blocks 1: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 2 blocks 4: OCS 0 resp 21 status 0 IS 400
+log: native: GPT verified logdump LUN 4 LBA 498570 blocks 16384
+log: native cmd 2a lba 498570 blocks 22: OCS 0 resp 21 status 0 IS 400
+log: native cmd 35 lba 0 blocks 0: OCS 0 resp 21 status 0 IS 400
+log: native cmd 28 lba 498570 blocks 22: OCS 0 resp 21 status 0 IS 400
+log: native: 90112 bytes written to logdump, read back the same
+
+== KERNEL LOG ==
+hakios: psci_smp_init: secondary-entry not found, size 0, 0x0
+hakios: psci CPU_ON cpu 1 (MPIDR 0x100) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 2 (MPIDR 0x200) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 3 (MPIDR 0x300) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 4 (MPIDR 0x400) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 5 (MPIDR 0x500) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 6 (MPIDR 0x600) at 0xf756e000, kernel entry 0xf756e000
+hakios: psci CPU_ON cpu 7 (MPIDR 0x700) at 0xf756e000, kernel entry 0xf756e000
+GenericARMPE: all 8 processors are running (RRRRRRRR): the scheduler is told
+adreno: gcc is at 0x100000
+adreno: dispcc is at 0xaf00000
+adreno: intf1 is at 0xae36000
+MiniFairPlay: the service is up
+board: haydn (Xiaomi Redmi K40 Pro+, sm8350): cpufreq-epss ddr-rpmh buttons-pmic adsp touch-ft3658u torch-pm8350c display-scan gpu-a660
+ddr: memory bandwidth vote 16383 on MC0 (0x50000) and SH0 (0x50004)
+cpufreq: group 0 (4 of our cores): row 12 -> 15 of the frequency table, 1804 MHz
+cpufreq: group 0: the rows' core counts 4444444444444444
+cpufreq: group 1 (3 of our cores): row 0 -> 15 of the frequency table, 2419 MHz
+cpufreq: group 1: the rows' core counts 4444444444444444
+cpufreq: group 2 (1 of our cores): row 0 -> 18 of the frequency table, 2841 MHz
+cpufreq: group 2: the rows' core counts 4444444444444444444
+cpufreq: on core 0 a loop ran at 332, now at 401
+fts: serial <redacted>
+buttons: step 1: map the PMIC arbiter (0xc440000, 0xc40a000, 0xe600000) and read its version
+buttons: PMIC arbiter version 0x50020000, 512 channels
+buttons: step 2: look through the arbiter's table for the channels of the two peripherals
+buttons: channel 83 is the PMK8350's power-on block (0x1001300); written by system 0, which also gets its interrupts
+fts: regulator ldoc2 at 0x42600: 1800 mV
+rtc: the PMK8350's RTC (slave 0, registers 0x6100, channel 71, type 0x7) reads 2449791 s; the calendar reads 1797660685, 1795210894 s more: hw.rtc_seconds
+buttons: channel 117 is GPIO6 of the PM8350 (0x1018d00); written by system 0, which also gets its interrupts
+buttons: step 3: the first transfers on the SPMI bus
+buttons: next: read the type of the PMK8350's power-on block through channel 83 (2 registers, 0x1304)
+buttons: the PMK8350's power-on block says type 0x1, subtype 0x9 (the read took 10 us)
+buttons: ... a power-on block of generation 3: power in bit 7 of its status, volume down in bit 6
+buttons: next: read the type of GPIO6 of the PM8350 through channel 117 (2 registers, 0x8d04)
+buttons: GPIO6 of the PM8350 says type 0x10, subtype 0x11 (the read took 12 us)
+buttons: step 4: how the keys' inputs are set up
+buttons: next: read the status and the interrupt setup of the PMK8350's power-on block (registers 0x1310 to 0x1319)
+buttons: power-on block: status 0x10 (power released, volume down released); interrupts: edge 0, high 0, low 0, enabled 0, latched 0, pending 0
+buttons: next: read the setup and the level of GPIO6 of the PM8350 (registers 0x8d40 to 0x8d47, 0x8d10)
+buttons: volume up's pin: mode 0 (input), supply 1, pull 0 (up), enabled; registers 0x40.. = 00 01 00 00 00 01 80 00; level high (released)
+buttons: step 5: watching power volume-up volume-down, every 16 ms: power is the side button
+fts: GPIO SPI forced (fts_bitbang=1); trying GPIO SPI mode 0
+adreno: haydn: Adreno 660 (chip 0x6060001), 5 speeds up to 840 MHz, default 840 MHz
+adreno: steps up to 8, without those in mask 0x20; step 8 is the new one and waits 2200 ms after each announcement
+adreno: step 1: read the GPU's clocks in the global clock controller (registers the touch screen driver uses too)
+adreno: 1: gcc pll votes (0x152000) = 0xe0057f
+adreno: 1: gcc gpu_cfg_ahb (0x171004) = 0x1
+adreno: 1: gcc gpu_memnoc_gfx (0x17100c) = 0x80004221
+adreno: 1: gcc gpu_snoc_dvm_gfx (0x171018) = 0x80000001
+adreno: 1: gcc ddrss_gpu_axi (0x171154) = 0x300001
+adreno: step 1: look up the GPU's supply rails in the boot loader's list of RPMh resources (the command database)
+adreno: 1: RPMh has "gfx.lvl" at 0x30050; levels: 0 64 80 128 144 192 224 256 320 384 416 432
+adreno: 1: RPMh has "cx.lvl" at 0x30000; levels: 0 16 64 128 192 256 384 400 416 432 464
+adreno: 1: RPMh has "mx.lvl" at 0x30010; levels: 0 16 128 192 224 256 320 384 416 464
+adreno: step 1: done
+adreno: step 2: read the GPU's fuses in the error-corrected copy (0x784000), which Linux reads
+adreno: qfprom is at 0x780000
+adreno: 2: qfprom speed bin, low (0x78417b) = 0x10
+adreno: 2: qfprom speed bin, high (0x78417c) = 0xf0
+adreno: 2: qfprom gaming bin (0x7841ed) = 0
+adreno: 2: speed bin 128: Adreno 660; gaming bin 0
+adreno: step 2: read the same fuses where the phone's device tree has them (0x780000)
+adreno: 2: qfprom raw speed bin, low (0x78017b) = 0x10
+adreno: 2: qfprom raw speed bin, high (0x78017c) = 0xf0
+adreno: 2: raw speed bin 128
+adreno: step 2: done
+adreno: step 3: make sure the clock of the GPU clock controller's registers runs (gcc_gpu_cfg_ahb)
+adreno: 3: gcc gpu_cfg_ahb (0x171004) = 0x1
+adreno: step 3: read the GPU's clock controller as it is: the first access to the GPU's part of the SoC
+fts: FT3658U ID 0x5652, firmware 0x1d, SPI mode 0, 6000000 Hz requested
+fts: GPIO SPI ready: MISO gpio48, MOSI gpio49, CLK gpio50, CS gpio51
+fts: touchscreen ready, 1080x2400, ten contacts; polling at 125 Hz
+adreno: gpucc is at 0x3d90000
+adreno: 3: gpucc cx_gdscr (0x3d9106c) = 0x222001
+adreno: 3: gpucc cx_hw_ctrl (0x3d91540) = 0x5ff4
+adreno: 3: gpucc gx_gdscr (0x3d9100c) = 0x222001
+adreno: 3: gpucc gx_sw_reset (0x3d91008) = 0x1
+adreno: 3: gpucc gx_domain_misc (0x3d9158c) = 0x3c0011
+adreno: 3: gpucc pll0 mode (0x3d90000) = 0
+adreno: 3: gpucc pll0 multiplier (0x3d90004) = 0
+adreno: 3: gpucc pll1 mode (0x3d90100) = 0
+adreno: 3: gpucc pll1 multiplier (0x3d90104) = 0
+adreno: 3: gpucc gmu_clk_src command (0x3d91120) = 0x80000000
+adreno: 3: gpucc gmu_clk_src source (0x3d91124) = 0
+adreno: 3: gpucc hub_clk_src command (0x3d9117c) = 0
+adreno: 3: gpucc hub_clk_src source (0x3d91180) = 0
+adreno: 3: gpucc cxo_aon (0x3d91004) = 0
+adreno: 3: gpucc gx_gmu (0x3d91064) = 0x80000000
+adreno: 3: gpucc ahb (0x3d91078) = 0
+adreno: 3: gpucc cx_gmu (0x3d91098) = 0x80006221
+adreno: 3: gpucc cxo (0x3d9109c) = 0x80000001
+adreno: 3: gpucc cb (0x3d91170) = 0x1
+adreno: 3: gpucc hub_aon (0x3d91178) = 0x1
+adreno: 3: gpucc hub_cx_int (0x3d91204) = 0x80000001
+adreno: 3: gpucc smmu vote (0x3d95000) = 0x80000000
+adreno: step 3: done
+adreno: step 4: switch the CX half of the GPU block on (gpu_cx_gdsc): clear the collapse bit of its power switch
+adreno: 4: gpucc cx_gdscr (0x3d9106c) = 0x222001
+adreno: 4: gpucc cx_hw_ctrl (0x3d91540) = 0x5ff4
+adreno: 4: about to write gpucc cx_gdscr at 0x3d9106c: 0x222000
+adreno: 4: gpucc cx_gdscr (0x3d9106c) = 0xf8222000
+adreno: 4: gpucc cx_hw_ctrl (0x3d91540) = 0x80001fe0
+adreno: 4: CX is on
+adreno: step 4: done
+adreno: 6: the GPU block's register bus clock (ahb) measures 599998552 Hz
+adreno: step 6: read registers of the GMU: the first words from the GPU block itself
+adreno: gmu is at 0x3d6a000
+adreno: 6: gmu cm3_sysreset (0x3d7e000) = 0x1
+adreno: 6: gmu cm3_boot_config (0x3d7e004) = 0
+adreno: 6: gmu cm3_fw_init_result (0x3d7e070) = 0
+adreno: 6: gmu cm3_cfg (0x3d7e0b4) = 0x4052
+adreno: 6: gmu hfi_ctrl_status (0x3d7e600) = 0
+adreno: 6: gmu hfi_version_info (0x3d7e604) = 0
+adreno: 6: gmu general_7 (0x3d7e730) = 0
+adreno: 6: gmu rpmh_power_state (0x3d7e3b0) = 0xf
+adreno: 6: gmu sptprac_pwr_clk_status (0x3d7e340) = 0xc0
+adreno: 6: gmu ao_host_interrupt_status (0x3d8ec14) = 0
+adreno: 6: gmu ao_gpu_cx_busy_status (0x3d8ec30) = 0x30000000
+adreno: 6: gmu ahb_fence_status (0x3d8ec4c) = 0
+adreno: 6: gmu always_on_counter_h (0x3d7e224) = 0
+adreno: 6: gmu always_on_counter_l (0x3d7e220) = 0x2624fb
+adreno: 6: the GMU's counter counts at 19197334 Hz: the 19.2 MHz crystal: THE GPU BLOCK IS ALIVE
+adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fe0) = 0x53689821
+adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fe4) = 0x912dda8c
+adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fe8) = 0x55711d6d
+adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fec) = 0x9ef1c0d
+adreno: 6: gmu dtcm, where firmware has its versions (0x3d74ff0) = 0x19f65fb7
+adreno: step 6: read the GPU's bus interface and the CX odds and ends
+adreno: gbif is at 0x3d0f000
+adreno: 6: gbif scache_cntl0 (0x3d0f004) = 0
+adreno: 6: gbif halt (0x3d0f114) = 0
+adreno: 6: gbif halt_ack (0x3d0f118) = 0x3
+adreno: cx_misc is at 0x3d9e000
+adreno: 6: cx_misc system_cache_cntl_0 (0x3d9e004) = 0
+adreno: 6: cx_misc system_cache_cntl_1 (0x3d9e008) = 0
+adreno: step 6: done
+adreno: 7: the GPU block's register bus clock (ahb) measures 600002068 Hz
+adreno: step 7: read the GMU's RPMh channel
+adreno: rscc is at 0x3de0000
+adreno: 7: rscc rsc_status0_drv0 (0x3de0010) = 0
+adreno: 7: rscc pdc_slave_id_drv0 (0x3de002c) = 0x1
+adreno: 7: rscc seq_busy_drv0 (0x3de0404) = 0
+adreno: 7: rscc seq_mem_0_drv0 (0x3de0600) = 0
+adreno: 7: rscc tcs0_drv0_status (0x3de0d18) = 0x1
+adreno: 7: gmu rscc_control_ack (0x3d8ec20) = 0
+adreno: step 7: done
+adreno: 8: the GPU block's register bus clock (ahb) measures 600001336 Hz
+adreno: step 8: read the ID registers of the GPU's SMMU: global registers, which the hypervisor answers for
+adreno: smmu is at 0x3da0000
+adreno: 8: about to read smmu idr0 at 0x3da0020
+adreno: 8: smmu idr0 (0x3da0020) = 0x4c017e06
+adreno: 8: about to read smmu idr1 at 0x3da0024
+adreno: 8: smmu idr1 (0x3da0024) = 0x30000007
+adreno: 8: SMMU: 6 stream match registers, 7 contexts, 16 pages of 0x1000 before the contexts' own
+adreno: 8: about to read smmu idr2 at 0x3da0028
+adreno: 8: smmu idr2 (0x3da0028) = 0x5511
+adreno: 8: about to read smmu idr7 at 0x3da003c
+adreno: 8: smmu idr7 (0x3da003c) = 0x24
+adreno: 8: about to read smmu scr0 at 0x3da0000
+adreno: 8: smmu scr0 (0x3da0000) = 0x280406
+adreno: 8: about to read smmu sgfsr at 0x3da0048
+adreno: 8: smmu sgfsr (0x3da0048) = 0
+adreno: step 8: read the SMMU's stream table and the kinds of its contexts, as the boot loader and hypervisor left them
+adreno: 8: about to read smmu smr at 0x3da0800
+adreno: 8: smmu smr (0x3da0800) = 0
+adreno: 8: about to read smmu s2cr at 0x3da0c00
+adreno: 8: smmu s2cr (0x3da0c00) = 0x29e28ff
+adreno: 8: about to read smmu smr at 0x3da0804
+adreno: 8: smmu smr (0x3da0804) = 0
+adreno: 8: about to read smmu s2cr at 0x3da0c04
+adreno: 8: smmu s2cr (0x3da0c04) = 0x50202ff
+adreno: 8: about to read smmu smr at 0x3da0808
+adreno: 8: smmu smr (0x3da0808) = 0
+adreno: 8: about to read smmu s2cr at 0x3da0c08
+adreno: 8: smmu s2cr (0x3da0c08) = 0x3b609ff
+adreno: 8: about to read smmu smr at 0x3da080c
+adreno: 8: smmu smr (0x3da080c) = 0
+adreno: 8: about to read smmu s2cr at 0x3da0c0c
+adreno: 8: smmu s2cr (0x3da0c0c) = 0x18601ff
+adreno: 8: about to read smmu smr at 0x3da0810
+adreno: 8: smmu smr (0x3da0810) = 0
+adreno: 8: about to read smmu s2cr at 0x3da0c10
+adreno: 8: smmu s2cr (0x3da0c10) = 0x73201ff
+adreno: 8: about to read smmu smr at 0x3da0814
+adreno: 8: smmu smr (0x3da0814) = 0
+adreno: 8: about to read smmu s2cr at 0x3da0c14
+adreno: 8: smmu s2cr (0x3da0c14) = 0x9aa02ff
+adreno: 8: about to read smmu cbar at 0x3da1000
+adreno: 8: smmu cbar (0x3da1000) = 0
+adreno: 8: about to read smmu cbar at 0x3da1004
+adreno: 8: smmu cbar (0x3da1004) = 0
+adreno: 8: about to read smmu cbar at 0x3da1008
+adreno: 8: smmu cbar (0x3da1008) = 0
+adreno: 8: about to read smmu cbar at 0x3da100c
+adreno: 8: smmu cbar (0x3da100c) = 0
+adreno: 8: about to read smmu cbar at 0x3da1010
+adreno: 8: smmu cbar (0x3da1010) = 0
+adreno: 8: about to read smmu cbar at 0x3da1014
+adreno: 8: smmu cbar (0x3da1014) = 0
+adreno: 8: about to read smmu cbar at 0x3da1018
+adreno: 8: smmu cbar (0x3da1018) = 0
+adreno: step 8: done
+adreno: alive 1 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 2 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 3 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 4 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+tl: k 1120 looks (0 while the interface moved), 0 times the small cores taken, 1 times parked again, parked now;; timer reads trapped: 0/s
+adreno: alive 5 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+buttons: so far 0 presses of power, 0 of volume up, 0 of volume down; now none held; 1256 reads of the bus, 10 us each (the longest 13), 0 failed
+adreno: alive 6 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 7 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 8 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 9 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 10 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 11 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 12 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 13 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 14 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+tl: k 1120 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+adreno: alive 15 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 16 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 17 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 18 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 19 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: alive 20 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+adreno: over; the system goes on starting
+backlight: board haydn, backend dcs, level 200
+backlight: dcs: DSI controller at 0xae94000: version 2.5 (0x20050000), ctrl 0x1f5 (on, command), status 0, dma ctrl 0x14000000, int 0x500
+backlight: dcs: the panel's brightness is ours: 2 to 2047, 2 bytes MSB first, command mode
+thermal: haydn: trip 70.0 C, clear 62.0 C, critical 95.0 C; the groups at rows 15 15 18, floors 8 4 3
+adsp: the audio DSP is being brought up beside the system's start (adsp=1)
+tl: h at 46752741 hottest 425 sensor 1 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 42.5 C
+hakios: user exception esr=0x92000047 far=0x100024008 pc=0x100016034 lr=0x0 sp=0x16fdffb40 ia key zero
+hakios: user exception esr=0x92000047 far=0x100135720 pc=0x100016080 lr=0x10001607c sp=0x16fdffb40 ia key zero
+[r[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore adsp47)[3;1H* 1. HakiOS (RAM disk)hakios: user exception esr=0x92000007 far=0x100020df8 pc=0x100016744 lr=0x10001673c sp=0x16fdffb40 ia key zero
+[4;1H  2. HakiOS Shell (no startup commands)[6;1HChoose the OS (default 1, timeout 5): [H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore adsp47)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[6;1HChoose the OS (default 1, timeout 4): tl: h at 47778847 hottest 494 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore adsp47)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[6;1HChoose the OS (default 1, timeout 3): tl: h at 48779915 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore adsp47)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[6;1HChoose the OS (default 1, timeout 2): tl: h at 49780982 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+[H[2J[1;1HOpenCore Boot Menu (HakiOS OpenCore adsp47)[3;1H* 1. HakiOS (RAM disk)[4;1H  2. HakiOS Shell (no startup commands)[6;1HChoose the OS (default 1, timeout 1): tl: h at 50781993 hottest 425 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+adsp: THE AUDIO DSP IS UP AND LINKED, its audio services up (APR), 4504 ms after the kernel began on it (the root's waited for included): node 5, 8 services; it stays on
+adsp: battmgr: battery property 0:  1 (1)
+adsp: battmgr: battery property 1:  1 (1)
+adsp: battmgr: battery property 2:  1 (1)
+tl: k 1125 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+adsp: battmgr: battery property 3:  3 (3)
+adsp: battmgr: battery property 4:  5400 (5400)
+adsp: battmgr: battery property 5:  99 (99)
+adsp: battmgr: battery property 6:  3904000 (3904000)
+adsp: battmgr: battery property 7:  3926854 (3926854)
+adsp: battmgr: battery property 8:  4450000 (4450000)
+adsp: battmgr: battery property 9:  81788 (81788)
+adsp: battmgr: battery property 10:  5850000 (5850000)
+adsp: battmgr: battery property 11:  6000000 (6000000)
+adsp: battmgr: battery property 12:  5850000 (5850000)
+adsp: battmgr: battery property 13:  3500 (3500)
+adsp: battmgr: battery property 14:  3 (3)
+adsp: battmgr: battery property 15:  245916000 (245916000)
+adsp: battmgr: battery property 16:  11 (11)
+adsp: battmgr: battery property 17:  4520000 (4520000)
+adsp: battmgr: battery property 18:  4554000 (4554000)
+adsp: battmgr: battery property 19: NO ANSWER 0 (0)
+adsp: battmgr: battery property 20:  0 (0)
+adsp: battmgr: battery property 21:  0 (0)
+adsp: battmgr: battery property 22:  0 (0)
+adsp: battmgr: battery property 23:  0 (0)
+adsp: battmgr: battery property 24:  0 (0)
+adsp: battmgr: battery property 25:  0 (0)
+adsp: battmgr: battery property 26:  0 (0)
+adsp: battmgr: battery property 27: NO ANSWER 0 (0)
+adsp: battmgr: battery property 28: NO ANSWER 0 (0)
+adsp: battmgr: battery property 29: NO ANSWER 0 (0)
+adsp: battmgr: battery property 30: NO ANSWER 0 (0)
+adsp: battmgr: battery property 31: NO ANSWER 0 (0)
+adsp: battmgr: USB property 0:  1 (1)
+adsp: battmgr: USB property 1:  5055000 (5055000)
+adsp: battmgr: USB property 2:  5000000 (5000000)
+adsp: battmgr: USB property 3:  500000 (500000)
+adsp: battmgr: USB property 4:  500000 (500000)
+adsp: battmgr: USB property 5:  500000 (500000)
+adsp: battmgr: USB property 6:  1 (1)
+adsp: battmgr: USB property 7:  1 (1)
+adsp: battmgr: USB property 8:  0 (0)
+adsp: battmgr: USB property 9:  0 (0)
+adsp: battmgr: USB property 10:  3200 (3200)
+adsp: battmgr: USB property 11:  1 (1)
+tl: h at 51783060 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+
+[r[H[2Jhakios: user exception esr=0x92000047 far=0x100139790 pc=0x100016e54 lr=0x100016e44 sp=0x16fdffb40 ia key zero
+[1;146r[1;1H7[148;46H[47m[0m[37m---------------------------------------------[0m805:027 05:027 OC: OpenCore HakiOS adsp47
+05:027 00:000 OC: Booting HakiOS (RAM disk)
+05:027 00:000 OC: Board Xiaomi Redmi K40 Pro+
+05:027 00:000 OC: Date 2026-12-19 06:11:55 UTC
+  kernel     Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+  release    12377.121.6
+  board      haydn (Xiaomi Redmi K40 Pro+)
+  processors 8
+  memory     7935 MB
+  machine    arm64
+7[148;46H[47m     [0m[37m----------------------------------------[0m805:028 00:000 OC: Running OC/Tools/startup.sh
+--- opencore: begin ---
+--- $ ls /
+hakios: user exception esr=0x82000007 far=0x1000044b0 pc=0x1000044b0 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+drwx--S---       256  .
+drwx--S---       256  ..
+drwx--S---       960  fw
+drwx--S---        96  sbin
+drwx--S---       128  etc
+drwx--S---        64  mnt
+dr-xr-xr-x       905  dev
+drwx--S---        64  tmp
+7[148;46H[47m           [0m[37m----------------------------------[0m8--- $ df
+/: apfs from root_device, 24852 KB, 0 KB free, read only
+/dev: devfs from devfs, 39 KB, 0 KB free
+7[148;46H[47m                [0m[37m-----------------------------[0m8--- $ ps
+hakios: user exception esr=0x82000007 far=0x100012494 pc=0x100012494 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+  PID  PPID  UID  NAME
+    1     0    0  launchd
+    0     0    0  kernel_task
+7[148;46H[47m                      [0m[37m-----------------------[0m8--- $ sleep 25
+adsp: battmgr: the DSP says: capacity 5400 (hundredths of a percent), status 1, present 1, 3912646 uV, 79346 uA, temperature 3500 (hundredths of a degree), charge 2459160 uAh, USB online 1 (type 1, 5053000 uV, 500000 uA)
+adsp: battmgr: full charge 4554000 uAh, as designed 4520000 uAh, 11 cycles
+tl: h at 52783913 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 53784979 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 54786043 hottest 498 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 55787117 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 56788187 hottest 418 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 41.8 C
+tl: h at 57788623 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 58788753 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 59789146 hottest 494 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 60790212 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: k 1126 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 61791278 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+adsp: battmgr: the DSP says: capacity 5400 (hundredths of a percent), status 1, present 1, 3930942 uV, -113832 uA, temperature 3500 (hundredths of a degree), charge 2459160 uAh, USB online 1 (type 1, 5055000 uV, 500000 uA)
+tl: h at 62792351 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 63793283 hottest 421 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 64794349 hottest 441 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 65795415 hottest 421 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 66796486 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 42.1 C
+tl: h at 67796808 hottest 418 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 68797875 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 69798155 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 70799225 hottest 421 sensor 14 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+
+--- kept lines (dtouch, hakios26, exec), again ---
+--- end of kept lines ---
+tl: k 1127 looks (0 while the interface moved), 0 times the small cores taken, 0 times parked again, parked now;; timer reads trapped: 0/s
+tl: h at 71799925 hottest 438 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+adsp: battmgr: the DSP says: capacity 5400 (hundredths of a percent), status 1, present 1, 3925492 uV, -61646 uA, temperature 3500 (hundredths of a degree), charge 2459160 uAh, USB online 1 (type 1, 5054000 uV, 500000 uA)
+tl: h at 72800640 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 73800850 hottest 428 sensor 8 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 74801822 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 75802453 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+7[148;46H[47m                            [0m[37m-----------------[0m8--- $ sysctl kern.hakios
+hakios: user exception esr=0x82000007 far=0x10000d9a8 pc=0x10000d9a8 lr=0x1000174ec sp=0x16fdffb40 ia key zero
+kern.hakios: (a node: its children have the values)
+7[148;46H[47m                                 [0m[37m------------[0m8--- $ ps
+  PID  PPID  UID  NAME
+    1     0    0  launchd
+    0     0    0  kernel_task
+7[148;46H[47m                                       [0m[37m------[0m8--- opencore: end ---
+7[148;46H[47m                                             [0m[37m[0m830:034 25:006 OC: Handing over to the shell
+a shell on the console: help lists what it can do
+# tl: h at 76802712 hottest 425 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+thermal: hottest sensor 42.5 C
+78tl: h at 77803802 hottest 421 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 78804868 hottest 425 sensor 7 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 79805934 hottest 421 sensor 13 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+tl: h at 80807009 hottest 418 sensor 10 limit 1804,2419,2841 asked 1804,2419,2841 gpu 0
+
+--- loader_return_after expired ---
+adsp: the audio DSP is off: it had been up and linked (node 5, 8 services; audio services up), it stopped when asked, and TrustZone has shut it down
+ddr: memory bandwidth vote 1024 for the loader: done
+fts: regulator ldoc2: vote withdrawn
+fts: powered off: in reset, clock votes 0 dropped, pins as found
+backlight: at the run's end: the panel back at 276
+
+--- kernel message buffer ---
+[   20.861329]:  vm_cache_geometry_colors: 16
+[   20.861344]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   20.861388]: [processor_init] processor 0 belongs to processor set 0 of type 0
+[   20.862454]: kprintf initialized
+[   20.862758]: initialize_screen: b=DFC00000, w=00000438, h=00000960, r=000010E0, d=00000000
+[   20.862828]: pe_arm_init_interrupts: args: 0xfffffff007d06fa0
+[   20.862841]: pe_arm_map_interrupt_controller: soc_phys:  0x400000
+[   20.862855]: pe_arm_map_interrupt_controller: failed to find the interrupt-controller.
+[   20.862875]: pe_arm_init_debug: failed to find cpu-debug-interface
+[   20.863004]: gic: v3, distributor 0xfffffff238a64000, cpu 0's redistributor 0xfffffff238a74000, virtual timer on PPI 27
+[   20.863054]: Darwin Kernel Version 12377.121.6: Thu Dec 10 12:52:42 UTC 2026; root:xnu-12377-hakios/BUILD/obj/DEVELOPMENT_ARM64_BCM2837
+[   20.863105]: scale_setup: max_mem_actual 0x1eff00000 sane_size 0x1e9f37000 serverperfmode 0 scale 2 base 512 -> task_max 1024 thread_max 5120
+[   21.045672]: pmap_startup() init/release time: 175205 microsec
+[   21.045720]: vm_page_bootstrap: 499714 free pages, 8126 wired pages
+[   21.058622]: VM bootstrap: 60 maps, 256 entries and 64 nodes available
+[   21.058645]: Enable all vm_debug options with boot-arg vm_debug=1
+[   21.058755]: Maximum number of VM swap files: 5
+[   21.059004]: gIOKitPageableFixed     : 0xfffffff23c19c000 - 0xfffffff29c19c000 (1536M)
+[   21.059028]: ipc_kernel_map          : 0xfffffff29c19c000 - 0xfffffff29e19c000 (32M)
+[   21.059045]: bsd_pageable            : 0xfffffff29e19c000 - 0xfffffff29f3e4000 (18M)
+[   21.059077]: kmem_data_shared_range  : 0xfffffff29f3e4000 - 0xfffffff30187c000 (1572M)
+[   21.059110]: zones                   : 0xfffffff30187c000 - 0xfffffff90187c000 (24G)
+[   21.059158]: zone_meta               : 0xfffffff90187c000 - 0xfffffff904794000 (47M)
+[   21.059183]: ipc_kernel_copy_map     : 0xfffffff904794000 - 0xfffffff904f94000 (8M)
+[   21.059208]: mb                      : 0xfffffff904f94000 - 0xfffffff90af94000 (96M)
+[   21.059232]: kmem_ptr_range_0        : 0xfffffff90af94000 - 0xfffffff96d430000 (1572M)
+[   21.059257]: kmem_data_private_range : 0xfffffff96d430000 - 0xfffffff9cf8c8000 (1572M)
+[   21.059287]: compressor              : 0xfffffff9cf8c8000 - 0xfffffffbbf804000 (7G)
+[   21.059318]: bufferhdr               : 0xfffffffbbf804000 - 0xfffffffbbfcfc000 (5088K)
+[   21.059343]: kmem_io                 : 0xfffffffbbfcfc000 - 0xfffffffbffcfc000 (1024M)
+[   21.059402]: vm: "vm_compressor_mode" is 2
+[   21.059487]: zone_init: map VM    0xfffffff30187c000:0xfffffff3e7ee0000 (3686M, 3686M usable)
+[   21.059521]: zone_init: map RO    0xfffffff3e7ee0000:0xfffffff434bb4000 (1228M, 1228M usable)
+[   21.059554]: zone_init: map GEN0  0xfffffff434bb4000:0xfffffff51b218000 (3686M, 3686M usable)
+[   21.059586]: zone_init: map GEN1  0xfffffff51b218000:0xfffffff60187c000 (3686M, 3686M usable)
+[   21.059619]: zone_init: map GEN2  0xfffffff60187c000:0xfffffff6e7ee4000 (3686M, 3686M usable)
+[   21.059667]: zone_init: map GEN3  0xfffffff6e7ee4000:0xfffffff7ce54c000 (3686M, 3686M usable)
+[   21.059709]: zone_init: map DATA  0xfffffff7ce54c000:0xfffffff90187c000 (4915M, 4915M usable)
+[   21.059740]: zone_init: metadata  0xfffffff90188c000:0xfffffff90308c000 (24M)
+[   21.059774]: zone_init: metabits  0xfffffff90308c000:0xfffffff904784000 (22M)
+[   21.059789]: zone_init: extra     0:0 (0B)
+[   21.060362]: Unable to find vm tag  for btlog
+[   21.060583]: VM bootstrap done: 58 maps, 232 entries and 60 nodes left
+[   21.086476]: IOKit IOMD setownership ENABLED
+[   21.086497]: ATM subsystem is initialized
+[   21.088179]: standard timeslicing quantum is 10000 us
+[   21.088190]: standard background quantum is 2500 us
+[   21.088222]: Scheduler: Default of edge
+[   21.088233]: Setting scheduler priority decay band limit 18
+[   21.088283]: [processor_init] processor 1 belongs to processor set 0 of type 0
+[   21.088327]: [processor_init] processor 2 belongs to processor set 0 of type 0
+[   21.088363]: [processor_init] processor 3 belongs to processor set 0 of type 0
+[   21.088400]: [processor_init] processor 4 belongs to processor set 1 of type 1
+[   21.088448]: [processor_init] processor 5 belongs to processor set 1 of type 1
+[   21.088485]: [processor_init] processor 6 belongs to processor set 1 of type 1
+[   21.088521]: [processor_init] processor 7 belongs to processor set 1 of type 1
+[   21.088929]: Long logs support configured: size: 16384
+[   21.088940]: OSLog stream configured: stream: 8192 bytes, cache: 2112 bytes
+[   21.088951]: OSLog stream verification: 0
+[   21.089158]: Firehose configured: 16 chunks, 8 io pages
+[   21.090734]: Log queues configured: slot count: 72, per-slot size: 32768, total size: 2359296
+[   21.090755]: [trap_telemetry] trap_telemetry_init
+[   21.091151]: BANK subsystem is initialized
+[   21.091352]: mig_table_max_displ = 90 mach_kobj_count = 381
+[   21.091638]: EXT_PANICLOG: Initializing list
+[   21.097385]: suspend_cluster_powerdown_locked>calling sched_update_powered_cores to suspend powerdown
+[   21.097412]: EXT_PANICLOG: Initializing list
+[   21.097427]: kdp_core zlib memory 0x8000
+[   21.097938]: Registered coredump handler for kernel
+[   21.097949]: Serial <redacted>
+[   21.097967]: Initializing serial <redacted>
+[   21.113646]: iBoot version: iBoot-8422.100.650
+[   21.113743]: iBoot Stage 2 version: 
+[   21.121966]: IONVRAM.cpp:start:1447 - ...
+[   21.122238]: IONVRAM.cpp:initImageFormat:1586 - NVRAM size is 8192 bytes
+[   21.122411]: IONVRAM.cpp:getNVRAMProperties:1340 - _bankSize=0x2000, _bankCount=0x1, _currentBank=0
+[   21.122795]: IONVRAMCHRPHandler.cpp:unserial <redacted>
+[   21.123235]: IONVRAMCHRPHandler.cpp:unserial <redacted>
+[   21.123457]: IONVRAM.cpp:handleEphDM:1373 - ephemeral-data-mode not supported
+[   21.124278]: minicrypto: registered (md5, sha1, sha2, hmac, aes-ecb/cbc/ctr, hmac-drbg prng); no xts/gcm, no RSA; des, 3des and chacha20-poly1305 refused
+[   21.124652]: ulock_initialize>thread_max=5120, ull_hash_buckets=2048
+[   21.125379]: vm: creating swapout thread
+[   21.125501]: vm: creating swapfile creation thread
+[   21.125638]: vm: creating swapfile GC thread
+[   21.125843]: lockdown_mode: lockdown mode in nvram is off
+[   21.126163]: calling mpo_policy_init for vnguard
+[   21.126267]: Security policy loaded: Guarded vnode policy (vnguard)
+[   21.126411]: calling mpo_policy_init for AMFI
+[   21.126500]: Security policy loaded: Apple Mobile File Integrity (stand-in) (AMFI)
+[   21.126679]: calling mpo_policy_init for Sandbox
+[   21.126773]: Security policy loaded: Seatbelt sandbox policy (stand-in) (Sandbox)
+[   21.135038]: No POST boot-arg set.
+[   21.139228]: PMRD: PMTraceWorker 0xcfda98c8a8c2980b
+[   21.140455]: PMRD: power event 7 args 0xcfda98ca756fd03b 0x0
+[   21.141320]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 10001)
+[   21.141442]: PMRD: PowerChangeOverride (OFF_STATE->ON_STATE, f, 0x2) tag 0x20064
+[   21.141487]: IOServicePH::kIOMessageSystemCapabilityChange: will 0xf->0xf
+[   21.141693]: IOServicePH::systemPowerChange to 0x30
+[   21.142174]: IOServicePH::kIOMessageSystemCapabilityChange: did 0xf->0xf
+[   21.142343]: PMRD: tellChangeUp OFF_STATE->ON_STATE
+[   21.142364]: PMRD: PowerChangeDone: OFF_STATE->ON_STATE
+[   21.142372]: PMRD: Force re-evaluating aggressiveness
+[   21.142379]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 30002)
+[   21.142399]: PMRD: adjustPowerState ON_STATE, asap 0, idleSleepEnabled 0, _aotNow 0
+[   21.142412]: PMRD: changePowerStateWithTagToPriv(ON_STATE, 40008)
+[   21.142438]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x30002
+[   21.142448]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   21.142465]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x40008
+[   21.142474]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   21.142601]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x2) tag 0x10001
+[   21.142613]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   21.142623]: PMRD: power event 7 args 0xcfda98ca756fb69b 0x0
+[   21.142640]: PMRD: PowerChangeOverride (ON_STATE->ON_STATE, f, 0x302) tag 0x50064
+[   21.142666]: PMRD: sysPowerDownHandler message kIOMessageSystemCapabilityChange
+[   21.142675]: PMRD: sysPowerDownHandler cap 0 -> f (flags 0)
+[   21.142689]: PMRD: PowerChangeDone: ON_STATE->ON_STATE
+[   21.146521]: GenericARMPE: platform "device-tree"
+[   21.146922]: cpu_start() cpu: 0
+[   21.146993]: GenericARMCPU: cpu 0 (phys id 0x0) registered
+[   21.147518]: cpu_start() cpu: 1
+[   21.149086]: gic: v3, distributor 0xfffffff238a64000, cpu 1's redistributor 0xfffffff238a94000, virtual timer on PPI 27
+[   21.149101]: arm_cpu_init(): cpu 1 online
+[   21.149914]: GenericARMCPU: cpu 1 (phys id 0x100) registered
+[   21.150234]: cpu_start() cpu: 2
+[   21.151649]: gic: v3, distributor 0xfffffff238a64000, cpu 2's redistributor 0xfffffff238ab4000, virtual timer on PPI 27
+[   21.151662]: arm_cpu_init(): cpu 2 online
+[   21.152483]: GenericARMCPU: cpu 2 (phys id 0x200) registered
+[   21.152756]: cpu_start() cpu: 3
+[   21.154094]: gic: v3, distributor 0xfffffff238a64000, cpu 3's redistributor 0xfffffff238ad4000, virtual timer on PPI 27
+[   21.154106]: arm_cpu_init(): cpu 3 online
+[   21.154990]: GenericARMCPU: cpu 3 (phys id 0x300) registered
+[   21.155654]: cpu_start() cpu: 4
+[   21.159159]:  vm_cache_geometry_colors: 16
+[   21.159175]: do_cacheid() - 65536 bytes Unknown cache (I:32768 D:32768 (separate)), 16-way assoc, 64 bytes/line
+[   21.159235]: gic: v3, distributor 0xfffffff238a64000, cpu 4's redistributor 0xfffffff238af4000, virtual timer on PPI 27
+[   21.159248]: arm_cpu_init(): cpu 4 online
+[   21.160297]: GenericARMCPU: cpu 4 (phys id 0x400) registered
+[   21.160570]: cpu_start() cpu: 5
+[   21.162181]: gic: v3, distributor 0xfffffff238a64000, cpu 5's redistributor 0xfffffff238b14000, virtual timer on PPI 27
+[   21.162212]: arm_cpu_init(): cpu 5 online
+[   21.162760]: GenericARMCPU: cpu 5 (phys id 0x500) registered
+[   21.163033]: cpu_start() cpu: 6
+[   21.164659]: gic: v3, distributor 0xfffffff238a64000, cpu 6's redistributor 0xfffffff238b34000, virtual timer on PPI 27
+[   21.164681]: arm_cpu_init(): cpu 6 online
+[   21.165206]: GenericARMCPU: cpu 6 (phys id 0x600) registered
+[   21.165462]: cpu_start() cpu: 7
+[   21.168839]: gic: v3, distributor 0xfffffff238a64000, cpu 7's redistributor 0xfffffff238b54000, virtual timer on PPI 27
+[   21.168848]: arm_cpu_init(): cpu 7 online
+[   21.169994]: GenericARMCPU: cpu 7 (phys id 0x700) registered
+[   21.170250]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   21.170354]: Copyright (c) 1982, 1986, 1989, 1991, 1993
+	The Regents of the University of California. All rights reserved.
+
+[   21.170643]: bsd_init: calling kauth_init
+[   21.170662]: bsd_init: calling process_name
+[   21.170671]: bsd_init: calling get_bsdthread_info
+[   21.170677]: MAC Framework successfully initialized
+[   21.170930]: bsd_init: calling chgproccnt
+[   21.170939]: bsd_init: calling kmem_suballoc
+[   21.170965]: bsd_init: calling bsd_bufferinit
+[   21.172187]: MiniIOMobileFramebuffer: display 1125x2436 on a panel of 1080x2400 (4320 bytes per row)
+[   21.172432]: adreno: gcc is at 0x100000
+[   21.172547]: adreno: dispcc is at 0xaf00000
+[   21.172646]: adreno: intf1 is at 0xae36000
+[   21.175938]: using 10034 buffer headers and 7065 cluster IO buffer headers
+[   21.176195]: bsd_init: calling IOKitInitializeTime
+[   21.176355]: clock_initialize_calendar system does not have monotonic clock
+[   21.176370]: bsd_init: calling vfsinit
+[   21.177026]: ktriage_register_subsystem_strings: set subsystem 8 strings
+[   21.177191]: bsd_init: calling proc_uuid_policy_init()
+[   21.177200]: bsd_init: calling mbinit
+[   21.177233]: mbinit: done [96 MB total pool size, (64/32) split]
+[   21.177382]: bsd_init: calling knote_init
+[   21.177389]: bsd_init: calling eventhandler_init
+[   21.177397]: bsd_init: calling aio_init
+[   21.177404]: New aio workqueue implementation selected
+[   21.177544]: bsd_init: calling pshm_cache_init
+[   21.177550]: bsd_init: calling psem_cache_init
+[   21.177762]: bsd_init: calling nwk_wq_init
+[   21.177817]: bsd_init: calling dlil_init
+[   21.177841]: SK: netagent is enabled by default for this platform
+[   21.178737]: DLIL: running SUM16 self-tests ... PASSED
+[   21.181534]: dlil_init: Waiting for all the create dlil kernel threads to get scheduled at least once.
+[   21.181864]: dlil_init: All the created dlil kernel threads have been scheduled at least once. Proceeding.
+[   21.182106]: bsd_init: calling socketinit
+[   21.182126]: bsd_init: calling domaininit
+[   21.183049]: igmp_init: initializing
+[   21.183254]: mld_init: initializing
+[   21.183406]: bsd_init: calling skywalk_init
+[   21.183579]: SK[0]: skmem_region_init              seg_size 16384, md_seg_size 16384, drv_buf_seg_size 65536 [eff 65536], usr_buf_seg_size 16384
+[   21.186627]: SK[0]: nx_fsw_prov_init               initializing com.apple.nexus.flowswitch
+[   21.186640]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce1990 (com.apple.nexus.flowswitch) dom flowswitch
+[   21.186674]: SK[0]: nx_upipe_prov_init             initializing com.apple.nexus.upipe
+[   21.186683]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce3040 (com.apple.nexus.upipe) dom upipe
+[   21.186715]: SK[0]: nx_kpipe_prov_init             initializing com.apple.nexus.kpipe
+[   21.186724]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce3a58 (com.apple.nexus.kpipe) dom kpipe
+[   21.186756]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif
+[   21.186765]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce2438 (com.apple.nexus.netif) dom netif
+[   21.186796]: SK[0]: nx_netif_prov_init             initializing com.apple.nexus.netif.compat
+[   21.186805]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff007ce2548 (com.apple.nexus.netif.compat) dom netif
+[   21.186893]: SK[0]: ch_redzone_init                __ch_umd_redzone_cookie: 0x77cb210e3af9dc1b
+[   21.187189]: SK[0]: netns_init                     initializing global namespaces
+[   21.187279]: SK[0]: netns_init                     initialized netns
+[   21.187305]: SK[0]: protons_init                   initialized protons
+[   21.187313]: SK[0]: flowidns_init                  initialized flow ID namespace
+[   21.187359]: Skywalk: running self-tests
+[   21.187364]: Skywalk: sk_copy64_8 ... PASSED
+[   21.187372]: Skywalk: sk_copy32_8 ... PASSED
+[   21.187380]: Skywalk: sk_copy64_16 ... PASSED
+[   21.187387]: Skywalk: sk_copy32_16 ... PASSED
+[   21.187395]: Skywalk: sk_copy64_20 ... PASSED
+[   21.187402]: Skywalk: sk_copy64_24 ... PASSED
+[   21.187410]: Skywalk: sk_copy64_32 ... PASSED
+[   21.187417]: Skywalk: sk_copy32_32 ... PASSED
+[   21.187424]: Skywalk: sk_copy64_40 ... PASSED
+[   21.187432]: Skywalk: sk_copy64_64x ... PASSED
+[   21.187439]: Skywalk: sk_copy64_32x ... PASSED
+[   21.187447]: Skywalk: sk_copy64_8x ... PASSED
+[   21.187454]: Skywalk: sk_copy64_4x ... PASSED
+[   21.187462]: Skywalk: sk_zero_16 ... PASSED
+[   21.187469]: Skywalk: sk_zero_32 ... PASSED
+[   21.187477]: Skywalk: sk_zero_48 ... PASSED
+[   21.187484]: Skywalk: sk_zero_128 ... PASSED
+[   21.187556]: Skywalk: memcmp mask ... PASSED
+[   21.189478]: bsd_init: calling memorystatus_init
+[   21.189847]: bsd_init: calling sysctl_mib_init
+[   21.189858]: bsd_init: calling bsd_autoconf
+[   21.189864]: bsd_autoconf: calling kminit
+[   21.194845]: bsd_init: calling loopattach
+[   21.194887]: ifclassq instance 0xfffffff6018f2c00 createdigmp_domifattach: called for ifp lo
+[   21.195079]: igmp_domifattach: allocated igmp_ifinfo for ifp lo
+[   21.195088]: mld_domifattach: called for ifp lo0
+[   21.195101]: mld_domifattach: allocated mld_ifinfo for ifp lo0
+[   21.195109]: ifnet_attach: All kernel threads created for interface lo0 have been scheduled at least once. Proceeding.
+[   21.195395]: lo0: attached
+[   21.195406]: bsd_init: calling ether_family_init
+[   21.195462]: SK[0]: nxdom_prov_ext_init            initializing com.apple.feth
+[   21.195471]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff51b2f1280 (com.apple.feth) dom netif
+[   21.195550]: SK[0]: nxdom_prov_ext_init            initializing com.apple.headless
+[   21.195561]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff51b2f10c0 (com.apple.headless) dom netif
+[   21.195665]: SK[0]: nxdom_prov_ext_init            initializing com.apple.utun
+[   21.195676]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff51b2f1360 (com.apple.utun) dom netif
+[   21.195720]: SK[0]: nxdom_prov_ext_init            initializing com.apple.ipsec
+[   21.195738]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff51b2f1520 (com.apple.ipsec) dom netif
+[   21.195809]: SK[0]: nxdom_prov_ext_init            initializing com.apple.redirect
+[   21.195822]: SK[0]: nxdom_prov_add                 nxdom_prov 0xfffffff51b2f17c0 (com.apple.redirect) dom netif
+[   21.195837]: kctl_test_init ctl_sendsize 262144 ctl_recvsize 2097152kctl_test_register: OK kctlref 0xb000b kctlid b ctl_sendsize 262144 ctl_recvsize 2097152bsd_init: calling net_init_run
+[   21.195915]: skip attaching fsw to lo0 using legacy TX model
+[   21.196492]: Reinit'd ND information for interface lo0
+[   21.196640]: bsd_init: calling inittodr
+[   21.196647]: bsd_init: calling setconf
+[   21.197140]: Added memory device md0/rmd0 (01000000/0E000000) at FFFFFFF008730000 for 0000000001848000
+[   21.197382]: BSD root: md0, major 1, minor 0
+[   21.197469]: MiniIOMobileFramebuffer: panel scan: a refresh every 16474 us, read out in 8600 us (3583 ns a line): frames go to the panel between its readouts, the window server's refresh is the panel's
+[   21.197478]: bsd_init: vfs_mountroot
+[   21.197643]: spec_open : si_devbsdunit initialized to (0), throttle_mask is (0x0), isssd is (0)
+[   21.198410]: apfs: device 1,0: requests to it are taken one by one (apfs_cheap=0: put together)
+[   21.199210]: apfs: 4 threads on a request of many pieces (3 helpers)
+[   21.199572]: apfs: volume 0 "Root" of container 0 (at 0 MB): 558 files, 23 directories, 5799 blocks of 4096 used
+[   21.199893]: bsd_init: calling VFS_ROOT
+[   21.199929]: bsd_init: calling devfs_kernel_mount
+[   21.201345]: board: haydn (Xiaomi Redmi K40 Pro+, sm8350): cpufreq-epss ddr-rpmh buttons-pmic adsp touch-ft3658u torch-pm8350c display-scan gpu-a660
+[   21.202291]: ddr: memory bandwidth vote 16383 on MC0 (0x50000) and SH0 (0x50004)
+[   21.229548]: cpufreq: group 0 (4 of our cores): row 12 -> 15 of the frequency table, 1804 MHz
+[   21.229729]: cpufreq: group 0: the rows' core counts 4444444444444444
+[   21.250904]: cpufreq: group 1 (3 of our cores): row 0 -> 15 of the frequency table, 2419 MHz
+[   21.251079]: cpufreq: group 1: the rows' core counts 4444444444444444
+[   21.272246]: cpufreq: group 2 (1 of our cores): row 0 -> 18 of the frequency table, 2841 MHz
+[   21.272421]: cpufreq: group 2: the rows' core counts 4444444444444444444
+[   21.277548]: cpufreq: on core 0 a loop ran at 332, now at 401
+[   21.277670]: cpufreq: every group at its top row (thermal=2 holds them back itself)
+[   21.277886]: cpufreq: small cores 0xf parked while the big ones (0xf0) have room (park_small=0: not)
+[   21.277976]: fts: serial <redacted>
+[   21.277990]: buttons: step 1: map the PMIC arbiter (0xc440000, 0xc40a000, 0xe600000) and read its version
+[   21.278019]: buttons: PMIC arbiter version 0x50020000, 512 channels
+[   21.278023]: buttons: step 2: look through the arbiter's table for the channels of the two peripherals
+[   21.278266]: buttons: channel 83 is the PMK8350's power-on block (0x1001300); written by system 0, which also gets its interrupts
+[   21.279328]: fts: regulator ldoc2 at 0x42600: 1800 mV
+[   21.279458]: rtc: the PMK8350's RTC (slave 0, registers 0x6100, channel 71, type 0x7) reads 2449791 s; the calendar reads 1797660685, 1795210894 s more: hw.rtc_seconds
+[   21.279655]: buttons: channel 117 is GPIO6 of the PM8350 (0x1018d00); written by system 0, which also gets its interrupts
+[   21.280389]: buttons: step 3: the first transfers on the SPMI bus
+[   21.280392]: buttons: next: read the type of the PMK8350's power-on block through channel 83 (2 registers, 0x1304)
+[   21.280406]: buttons: the PMK8350's power-on block says type 0x1, subtype 0x9 (the read took 10 us)
+[   21.280410]: buttons: ... a power-on block of generation 3: power in bit 7 of its status, volume down in bit 6
+[   21.280413]: buttons: next: read the type of GPIO6 of the PM8350 through channel 117 (2 registers, 0x8d04)
+[   21.280429]: buttons: GPIO6 of the PM8350 says type 0x10, subtype 0x11 (the read took 12 us)
+[   21.280431]: buttons: step 4: how the keys' inputs are set up
+[   21.280434]: buttons: next: read the status and the interrupt setup of the PMK8350's power-on block (registers 0x1310 to 0x1319)
+[   21.280463]: buttons: power-on block: status 0x10 (power released, volume down released); interrupts: edge 0, high 0, low 0, enabled 0, latched 0, pending 0
+[   21.280467]: buttons: next: read the setup and the level of GPIO6 of the PM8350 (registers 0x8d40 to 0x8d47, 0x8d10)
+[   21.280498]: buttons: volume up's pin: mode 0 (input), supply 1, pull 0 (up), enabled; registers 0x40.. = 00 01 00 00 00 01 80 00; level high (released)
+[   21.280502]: buttons: step 5: watching power volume-up volume-down, every 16 ms: power is the side button
+[   21.296861]: fts: GPIO SPI forced (fts_bitbang=1); trying GPIO SPI mode 0
+[   21.364620]: adreno: haydn: Adreno 660 (chip 0x6060001), 5 speeds up to 840 MHz, default 840 MHz
+[   21.369706]: adreno: steps up to 8, without those in mask 0x20; step 8 is the new one and waits 2200 ms after each announcement
+[   21.374859]: adreno: step 1: read the GPU's clocks in the global clock controller (registers the touch screen driver uses too)
+[   21.380055]: adreno: 1: gcc pll votes (0x152000) = 0xe0057f
+[   21.385086]: adreno: 1: gcc gpu_cfg_ahb (0x171004) = 0x1
+[   21.390190]: adreno: 1: gcc gpu_memnoc_gfx (0x17100c) = 0x80004221
+[   21.395234]: adreno: 1: gcc gpu_snoc_dvm_gfx (0x171018) = 0x80000001
+[   21.400311]: adreno: 1: gcc ddrss_gpu_axi (0x171154) = 0x300001
+[   21.405358]: adreno: step 1: look up the GPU's supply rails in the boot loader's list of RPMh resources (the command database)
+[   21.410683]: adreno: 1: RPMh has "gfx.lvl" at 0x30050; levels: 0 64 80 128 144 192 224 256 320 384 416 432
+[   21.415909]: adreno: 1: RPMh has "cx.lvl" at 0x30000; levels: 0 16 64 128 192 256 384 400 416 432 464
+[   21.421189]: adreno: 1: RPMh has "mx.lvl" at 0x30010; levels: 0 16 128 192 224 256 320 384 416 464
+[   21.426403]: adreno: step 1: done
+[   21.431490]: adreno: step 2: read the GPU's fuses in the error-corrected copy (0x784000), which Linux reads
+[   21.436786]: adreno: qfprom is at 0x780000
+[   21.441993]: adreno: 2: qfprom speed bin, low (0x78417b) = 0x10
+[   21.447190]: adreno: 2: qfprom speed bin, high (0x78417c) = 0xf0
+[   21.452396]: adreno: 2: qfprom gaming bin (0x7841ed) = 0
+[   21.457524]: adreno: 2: speed bin 128: Adreno 660; gaming bin 0
+[   21.462725]: adreno: step 2: read the same fuses where the phone's device tree has them (0x780000)
+[   21.467997]: adreno: 2: qfprom raw speed bin, low (0x78017b) = 0x10
+[   21.473239]: adreno: 2: qfprom raw speed bin, high (0x78017c) = 0xf0
+[   21.478507]: adreno: 2: raw speed bin 128
+[   21.483736]: adreno: step 2: done
+[   21.488887]: adreno: step 3: make sure the clock of the GPU clock controller's registers runs (gcc_gpu_cfg_ahb)
+[   21.494286]: adreno: 3: gcc gpu_cfg_ahb (0x171004) = 0x1
+[   21.499542]: adreno: step 3: read the GPU's clock controller as it is: the first access to the GPU's part of the SoC
+[   21.503728]: fts: FT3658U ID 0x5652, firmware 0x1d, SPI mode 0, 6000000 Hz requested
+[   21.503732]: fts: GPIO SPI ready: MISO gpio48, MOSI gpio49, CLK gpio50, CS gpio51
+[   21.503735]: fts: touchscreen ready, 1080x2400, ten contacts; polling at 125 Hz
+[   21.521089]: adreno: gpucc is at 0x3d90000
+[   21.526450]: adreno: 3: gpucc cx_gdscr (0x3d9106c) = 0x222001
+[   21.531802]: adreno: 3: gpucc cx_hw_ctrl (0x3d91540) = 0x5ff4
+[   21.537185]: adreno: 3: gpucc gx_gdscr (0x3d9100c) = 0x222001
+[   21.542509]: adreno: 3: gpucc gx_sw_reset (0x3d91008) = 0x1
+[   21.547868]: adreno: 3: gpucc gx_domain_misc (0x3d9158c) = 0x3c0011
+[   21.553212]: adreno: 3: gpucc pll0 mode (0x3d90000) = 0
+[   21.558595]: adreno: 3: gpucc pll0 multiplier (0x3d90004) = 0
+[   21.563958]: adreno: 3: gpucc pll1 mode (0x3d90100) = 0
+[   21.569355]: adreno: 3: gpucc pll1 multiplier (0x3d90104) = 0
+[   21.574721]: adreno: 3: gpucc gmu_clk_src command (0x3d91120) = 0x80000000
+[   21.580184]: adreno: 3: gpucc gmu_clk_src source (0x3d91124) = 0
+[   21.585593]: adreno: 3: gpucc hub_clk_src command (0x3d9117c) = 0
+[   21.591011]: adreno: 3: gpucc hub_clk_src source (0x3d91180) = 0
+[   21.596374]: adreno: 3: gpucc cxo_aon (0x3d91004) = 0
+[   21.601758]: adreno: 3: gpucc gx_gmu (0x3d91064) = 0x80000000
+[   21.607110]: adreno: 3: gpucc ahb (0x3d91078) = 0
+[   21.612435]: adreno: 3: gpucc cx_gmu (0x3d91098) = 0x80006221
+[   21.617765]: adreno: 3: gpucc cxo (0x3d9109c) = 0x80000001
+[   21.623092]: adreno: 3: gpucc cb (0x3d91170) = 0x1
+[   21.628354]: adreno: 3: gpucc hub_aon (0x3d91178) = 0x1
+[   21.633616]: adreno: 3: gpucc hub_cx_int (0x3d91204) = 0x80000001
+[   21.638848]: adreno: 3: gpucc smmu vote (0x3d95000) = 0x80000000
+[   21.644135]: adreno: step 3: done
+[   21.649280]: adreno: step 4: switch the CX half of the GPU block on (gpu_cx_gdsc): clear the collapse bit of its power switch
+[   21.654711]: adreno: 4: gpucc cx_gdscr (0x3d9106c) = 0x222001
+[   21.659908]: adreno: 4: gpucc cx_hw_ctrl (0x3d91540) = 0x5ff4
+[   21.665137]: adreno: 4: about to write gpucc cx_gdscr at 0x3d9106c: 0x222000
+[   21.670538]: adreno: 4: gpucc cx_gdscr (0x3d9106c) = 0xf8222000
+[   21.675765]: adreno: 4: gpucc cx_hw_ctrl (0x3d91540) = 0x80001fe0
+[   21.681037]: adreno: 4: CX is on
+[   21.686153]: adreno: step 4: done
+[   21.719635]: adreno: 6: the GPU block's register bus clock (ahb) measures 599998552 Hz
+[   21.724812]: adreno: step 6: read registers of the GMU: the first words from the GPU block itself
+[   21.730076]: adreno: gmu is at 0x3d6a000
+[   21.735119]: adreno: 6: gmu cm3_sysreset (0x3d7e000) = 0x1
+[   21.740223]: adreno: 6: gmu cm3_boot_config (0x3d7e004) = 0
+[   21.745240]: adreno: 6: gmu cm3_fw_init_result (0x3d7e070) = 0
+[   21.750288]: adreno: 6: gmu cm3_cfg (0x3d7e0b4) = 0x4052
+[   21.755303]: adreno: 6: gmu hfi_ctrl_status (0x3d7e600) = 0
+[   21.760378]: adreno: 6: gmu hfi_version_info (0x3d7e604) = 0
+[   21.765414]: adreno: 6: gmu general_7 (0x3d7e730) = 0
+[   21.770467]: adreno: 6: gmu rpmh_power_state (0x3d7e3b0) = 0xf
+[   21.775496]: adreno: 6: gmu sptprac_pwr_clk_status (0x3d7e340) = 0xc0
+[   21.780581]: adreno: 6: gmu ao_host_interrupt_status (0x3d8ec14) = 0
+[   21.785603]: adreno: 6: gmu ao_gpu_cx_busy_status (0x3d8ec30) = 0x30000000
+[   21.790649]: adreno: 6: gmu ahb_fence_status (0x3d8ec4c) = 0
+[   21.795606]: adreno: 6: gmu always_on_counter_h (0x3d7e224) = 0
+[   21.800600]: adreno: 6: gmu always_on_counter_l (0x3d7e220) = 0x2624fb
+[   21.816644]: adreno: 6: the GMU's counter counts at 19197334 Hz: the 19.2 MHz crystal: THE GPU BLOCK IS ALIVE
+[   21.821702]: adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fe0) = 0x53689821
+[   21.826798]: adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fe4) = 0x912dda8c
+[   21.831789]: adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fe8) = 0x55711d6d
+[   21.836817]: adreno: 6: gmu dtcm, where firmware has its versions (0x3d74fec) = 0x9ef1c0d
+[   21.841821]: adreno: 6: gmu dtcm, where firmware has its versions (0x3d74ff0) = 0x19f65fb7
+[   21.846874]: adreno: step 6: read the GPU's bus interface and the CX odds and ends
+[   21.851857]: adreno: gbif is at 0x3d0f000
+[   21.856836]: adreno: 6: gbif scache_cntl0 (0x3d0f004) = 0
+[   21.861844]: adreno: 6: gbif halt (0x3d0f114) = 0
+[   21.866829]: adreno: 6: gbif halt_ack (0x3d0f118) = 0x3
+[   21.871871]: adreno: cx_misc is at 0x3d9e000
+[   21.876882]: adreno: 6: cx_misc system_cache_cntl_0 (0x3d9e004) = 0
+[   21.881926]: adreno: 6: cx_misc system_cache_cntl_1 (0x3d9e008) = 0
+[   21.886941]: adreno: step 6: done
+[   21.920196]: adreno: 7: the GPU block's register bus clock (ahb) measures 600002068 Hz
+[   21.925210]: adreno: step 7: read the GMU's RPMh channel
+[   21.930156]: adreno: rscc is at 0x3de0000
+[   21.935105]: adreno: 7: rscc rsc_status0_drv0 (0x3de0010) = 0
+[   21.940072]: adreno: 7: rscc pdc_slave_id_drv0 (0x3de002c) = 0x1
+[   21.945093]: adreno: 7: rscc seq_busy_drv0 (0x3de0404) = 0
+[   21.950030]: adreno: 7: rscc seq_mem_0_drv0 (0x3de0600) = 0
+[   21.955006]: adreno: 7: rscc tcs0_drv0_status (0x3de0d18) = 0x1
+[   21.959972]: adreno: 7: gmu rscc_control_ack (0x3d8ec20) = 0
+[   21.964881]: adreno: step 7: done
+[   21.998179]: adreno: 8: the GPU block's register bus clock (ahb) measures 600001336 Hz
+[   22.003087]: adreno: step 8: read the ID registers of the GPU's SMMU: global registers, which the hypervisor answers for
+[   24.209132]: adreno: smmu is at 0x3da0000
+[   24.213951]: adreno: 8: about to read smmu idr0 at 0x3da0020
+[   24.218804]: adreno: 8: smmu idr0 (0x3da0020) = 0x4c017e06
+[   24.223619]: adreno: 8: about to read smmu idr1 at 0x3da0024
+[   24.228415]: adreno: 8: smmu idr1 (0x3da0024) = 0x30000007
+[   24.233160]: adreno: 8: SMMU: 6 stream match registers, 7 contexts, 16 pages of 0x1000 before the contexts' own
+[   24.238052]: adreno: 8: about to read smmu idr2 at 0x3da0028
+[   24.242790]: adreno: 8: smmu idr2 (0x3da0028) = 0x5511
+[   24.247504]: adreno: 8: about to read smmu idr7 at 0x3da003c
+[   24.252213]: adreno: 8: smmu idr7 (0x3da003c) = 0x24
+[   24.256842]: adreno: 8: about to read smmu scr0 at 0x3da0000
+[   24.261467]: adreno: 8: smmu scr0 (0x3da0000) = 0x280406
+[   24.266073]: adreno: 8: about to read smmu sgfsr at 0x3da0048
+[   24.270662]: adreno: 8: smmu sgfsr (0x3da0048) = 0
+[   24.275196]: adreno: step 8: read the SMMU's stream table and the kinds of its contexts, as the boot loader and hypervisor left them
+[   26.481011]: adreno: 8: about to read smmu smr at 0x3da0800
+[   26.485605]: adreno: 8: smmu smr (0x3da0800) = 0
+[   26.490167]: adreno: 8: about to read smmu s2cr at 0x3da0c00
+[   26.494782]: adreno: 8: smmu s2cr (0x3da0c00) = 0x29e28ff
+[   26.499320]: adreno: 8: about to read smmu smr at 0x3da0804
+[   26.503853]: adreno: 8: smmu smr (0x3da0804) = 0
+[   26.508370]: adreno: 8: about to read smmu s2cr at 0x3da0c04
+[   26.512869]: adreno: 8: smmu s2cr (0x3da0c04) = 0x50202ff
+[   26.517343]: adreno: 8: about to read smmu smr at 0x3da0808
+[   26.521807]: adreno: 8: smmu smr (0x3da0808) = 0
+[   26.526187]: adreno: 8: about to read smmu s2cr at 0x3da0c08
+[   26.530561]: adreno: 8: smmu s2cr (0x3da0c08) = 0x3b609ff
+[   26.534924]: adreno: 8: about to read smmu smr at 0x3da080c
+[   26.539219]: adreno: 8: smmu smr (0x3da080c) = 0
+[   26.543455]: adreno: 8: about to read smmu s2cr at 0x3da0c0c
+[   26.547692]: adreno: 8: smmu s2cr (0x3da0c0c) = 0x18601ff
+[   26.551877]: adreno: 8: about to read smmu smr at 0x3da0810
+[   26.556079]: adreno: 8: smmu smr (0x3da0810) = 0
+[   26.560225]: adreno: 8: about to read smmu s2cr at 0x3da0c10
+[   26.564333]: adreno: 8: smmu s2cr (0x3da0c10) = 0x73201ff
+[   26.568438]: adreno: 8: about to read smmu smr at 0x3da0814
+[   26.572531]: adreno: 8: smmu smr (0x3da0814) = 0
+[   26.576492]: adreno: 8: about to read smmu s2cr at 0x3da0c14
+[   26.580494]: adreno: 8: smmu s2cr (0x3da0c14) = 0x9aa02ff
+[   26.584492]: adreno: 8: about to read smmu cbar at 0x3da1000
+[   26.588443]: adreno: 8: smmu cbar (0x3da1000) = 0
+[   26.592305]: adreno: 8: about to read smmu cbar at 0x3da1004
+[   26.596207]: adreno: 8: smmu cbar (0x3da1004) = 0
+[   26.599967]: adreno: 8: about to read smmu cbar at 0x3da1008
+[   26.603838]: adreno: 8: smmu cbar (0x3da1008) = 0
+[   26.607593]: adreno: 8: about to read smmu cbar at 0x3da100c
+[   26.611337]: adreno: 8: smmu cbar (0x3da100c) = 0
+[   26.615015]: adreno: 8: about to read smmu cbar at 0x3da1010
+[   26.618770]: adreno: 8: smmu cbar (0x3da1010) = 0
+[   26.622453]: adreno: 8: about to read smmu cbar at 0x3da1014
+[   26.626196]: adreno: 8: smmu cbar (0x3da1014) = 0
+[   26.629908]: adreno: 8: about to read smmu cbar at 0x3da1018
+[   26.633588]: adreno: 8: smmu cbar (0x3da1018) = 0
+[   26.637208]: adreno: step 8: done
+[   27.641814]: adreno: alive 1 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   28.646547]: adreno: alive 2 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   29.651253]: adreno: alive 3 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   30.655951]: adreno: alive 4 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   31.660571]: adreno: alive 5 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   31.871286]: buttons: so far 0 presses of power, 0 of volume up, 0 of volume down; now none held; 1256 reads of the bus, 10 us each (the longest 13), 0 failed
+[   32.665161]: adreno: alive 6 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   33.669934]: adreno: alive 7 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   34.674635]: adreno: alive 8 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   35.679293]: adreno: alive 9 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   36.683903]: adreno: alive 10 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   37.688517]: adreno: alive 11 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   38.693164]: adreno: alive 12 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   39.697772]: adreno: alive 13 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   40.702337]: adreno: alive 14 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   41.706838]: adreno: alive 15 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   42.711263]: adreno: alive 16 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   43.715694]: adreno: alive 17 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   44.720084]: adreno: alive 18 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   45.724450]: adreno: alive 19 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   46.728803]: adreno: alive 20 s after step 8; step 4 wrote 0x222000 to gpucc cx_gdscr at 0x3d9106c
+[   46.732144]: adreno: over; the system goes on starting
+[   46.735428]: backlight: board haydn, backend dcs, level 200
+[   46.738789]: backlight: dcs: DSI controller at 0xae94000: version 2.5 (0x20050000), ctrl 0x1f5 (on, command), status 0, dma ctrl 0x14000000, int 0x500
+[   46.745562]: backlight: dcs: the panel's brightness is ours: 2 to 2047, 2 bytes MSB first, command mode
+[   46.749142]: thermal: haydn: trip 70.0 C, clear 62.0 C, critical 95.0 C; the groups at rows 15 15 18, floors 8 4 3
+[   46.752743]: adsp: the audio DSP is being brought up beside the system's start (adsp=1)
+[   46.752745]: thermal: hottest sensor 42.5 C
+[   46.752756]: adsp: step 1: read our partition with the audio DSP in the shared memory, and its items
+[   46.752791]: adsp: 1: the partition for us and the audio DSP (0 and 2): at 0x80acf000, 0x30000 bytes, of which 0x2bfa0 free; 2 items
+[   46.752795]: adsp: 1:   items (bytes): 478 (32) 479 (16384)
+[   46.752816]: bsd_init: calling siginit
+[   46.752822]: bsd_init: calling bsd_utaskbootstrap
+[   46.752824]: adsp: 1: the DSP's SMP2P item (443) is not there: it has not run since the phone was started
+[   46.752886]: adsp: 1: our SMP2P item (429): not there; GLINK's descriptor (478): there, our queue (479): there, the DSP's (480): not there (the DSP makes it)
+[   46.752914]: adsp: 1: item 423, the DSP's last words: not there
+[   46.752919]: adsp: 1: the doorbells say 0xffffffff
+[   46.752924]: adsp: step 1: done
+[   46.752925]: adsp: step 2: find the audio DSP's image in the small image or on the root, and check it against its own header
+[   46.753462]: bsd_init: calling mountroot_post_hook
+[   46.753471]: bsd_init: done
+[   46.753482]: resume_cluster_powerdown_locked>calling sched_update_powered_cores to resume powerdown
+[   46.753527]: No POST boot-arg set.
+[   46.753534]: bsd_init: bsd_do_post - done
+[   46.753558]: load_init_program: attempting to load /usr/appleinternal/sbin/launchd.development
+[   46.753643]: vm: initializing swap
+[   46.753646]: vm: starting swapout thread
+[   46.753650]: vm: starting swapfile creation thread
+[   46.753655]: vm: starting swapfile GC thread
+[   46.753659]: VM Swap Subsystem is ON
+[   46.753692]: Failed to open swap file 2
+[   46.753697]: low swap: failed to create swapfile
+[   46.753698]: low swap: failed to create swapfile
+[   46.753922]: load_init_program: attempting to load /sbin/launchd
+[   46.756425]: adsp: 2: the image is whole (from the small image): a header of 8780 bytes (7864 of hashes), 25 segments, 20921349 bytes of files, 0x3900000 bytes of the DSP's 0x3900000 from 0x87300000
+[   46.756435]: adsp: step 2: done
+[   46.756437]: adsp: step 3: open the mailbox to the always-on processor, unless it is open: words of its message memory, and its doorbell
+[   46.756452]: adsp: 3: mailbox magic (0xc300000) = 0x4d41494c
+[   46.756456]: adsp: 3: mailbox version (0xc300004) = 0x1
+[   46.756458]: adsp: 3: mailbox our mailbox (0xc300038) = 0x128
+[   46.756461]: adsp: 3: mailbox our mailbox's size (0xc300034) = 0x2d8
+[   46.756465]: adsp: 3: about to write mailbox their link, seen by us at 0xc300010: 0xffff
+[   46.756469]: adsp: 3: about to write mailbox our link at 0xc300024: 0xffff
+[   46.756602]: adsp: 3: about to write mailbox our channel at 0xc30002c: 0xffff
+[   46.756610]: adsp: 3: about to write mailbox their channel, seen by us at 0xc300018: 0xffff
+[   46.756738]: adsp: 3: THE MAILBOX TO THE ALWAYS-ON PROCESSOR IS OPEN
+[   46.756741]: adsp: step 3: done
+[   46.756773]: adsp: 4: the DSP has left nothing in the shared memory: it has not run since the phone was started
+[   46.756776]: adsp: step 4: hand the image's header to TrustZone to check its signature (image 1), in a page of ours
+[   46.756803]: adsp: 4: about to ask TrustZone to take the audio DSP's header: smc 0x42000201, arguments 0x1, 0xfd7e8000, 0
+[   46.757306]: apfs: pagein asks for 32768 bytes at a time (page size 16384)
+[   46.762532]: adsp: 4: TrustZone returns 0, answer 0
+[   46.762556]: adsp: 4: TRUSTZONE ACCEPTS THE AUDIO DSP'S SIGNATURE FROM THIS KERNEL
+[   46.762559]: adsp: step 4: tell TrustZone where the image will be
+[   46.762562]: adsp: 4: about to ask TrustZone where the image will be: smc 0x42000202, arguments 0x1, 0x87300000, 0x3900000
+[   46.762922]: adsp: 4: TrustZone returns 0, answer 0
+[   46.762925]: adsp: 4: TrustZone takes the place: 0x3900000 bytes at 0x87300000
+[   46.762927]: adsp: step 4: done
+[   46.762928]: adsp: step 5: put the image's segments into the audio DSP's memory (memory of nobody's until TrustZone starts the DSP), with zeroes where a segment is longer than its file, and read them back
+[   46.910852]: adsp: 5: 25 segments, 20921349 bytes written and 37703515 cleared; read back, 0 words of eight bytes differ
+[   46.915776]: adsp: step 5: done
+[   46.915788]: adsp: step 6: look for an SMP2P item of ours (429) in our partition with the audio DSP, make it if there is none, and fill it in
+[   46.915888]: adsp: 6: about to take the lock (0x1f43000), write an entry for item 429 with 344 bytes behind it at the partition's mark, move the mark by 360, and release the lock
+[   46.915969]: adsp: 6: the lock is released (it reads 0)
+[   46.915995]: adsp: 6: item 429 made, at 0x80ad3070
+[   46.916022]: adsp: 6: our item reads back: SMP2P version 1, features 0x1, from processor 0 to 2, flags 0, 1 of 16 entries: master-kernel = 0;
+[   46.916085]: adsp: 6: GLINK's descriptor at 0x80acf030: our queue read to 0 and written to 0, the DSP's read to 0 and written to 0
+[   46.916141]: adsp: step 6: done
+[   46.916184]: adsp: step 7: listen for the audio DSP's doorbells, ask RPMh for its rails, tell the always-on processor that its image is loaded, and ask TrustZone to authenticate the image and let the DSP out of reset
+[   46.916277]: adsp: 7: about to write ipcc listened for at 0x408014: 0x30002
+[   46.916309]: adsp: 7: about to write ipcc listened for at 0x408014: 0x30000
+[   46.916362]: adsp: 7: RPMh has lcx.lvl at 0x30030, levels: 0 16 64 128 192 256 384
+[   46.916412]: adsp: 7: RPMh has lmx.lvl at 0x30040, levels: 0 16 128 192 256 384
+[   46.916448]: adsp: 7: about to ask RPMh, through TCS 0, for lcx.lvl (0x30030) = 6 and lmx.lvl (0x30040) = 5 (level 384)
+[   46.916720]: adsp: 7: RPMh HAS DONE IT after 216 us; the commands' status 0x10101 0x10101, the TCS's 0x1
+[   46.916768]: adsp: 7: about to tell the always-on processor "{class: image, res: load_state, name: adsp, val: on}"
+[   46.916965]: adsp: 7: the always-on processor has taken it
+[   46.916988]: adsp: 7: about to ask TrustZone to authenticate the audio DSP's image and start it: smc 0x42000205, arguments 0x1, 0, 0
+[   47.013934]: adsp: 7: TrustZone returns 0, answer 0
+[   47.013957]: adsp: 7: TRUSTZONE HAS AUTHENTICATED THE IMAGE AND LET THE AUDIO DSP OUT OF RESET; watching for 10 s
+[   47.028829]: adsp: doorbell: +14.872 ms: signal 2 of the audio DSP; heard and cleared
+[   47.028882]: adsp: 7: +14.871 ms: the DSP's item APPEARS: SMP2P version 1, features 0x1, from processor 2 to 0, flags 0, 1 of 16 entries: smp2p = 0;
+[   47.028949]: adsp: 7: the DSP and we agree on SMP2P: version 1, features 0x1
+[   47.029212]: adsp: doorbell: +15.255 ms: signal 0 of the audio DSP; heard and cleared
+[   47.046493]: adsp: doorbell: +32.536 ms: signal 2 of the audio DSP; heard and cleared
+[   47.046529]: adsp: doorbell: +32.573 ms: signal 2 of the audio DSP; heard and cleared
+[   47.046571]: adsp: 7: +32.535 ms: the DSP's item changes: SMP2P version 1, features 0x1, from processor 2 to 0, flags 0, 2 of 16 entries: smp2p = 0; slave-kernel = 0x6;
+[   47.046647]: adsp: 7: THE AUDIO DSP SAYS IT IS UP: "slave-kernel" says 0x6, 32.535 ms after TrustZone started it
+[   47.046692]: adsp: 7: the DSP says it has asked for its own power (bit 2), 32.535 ms after the start: ours is given back
+[   47.046754]: adsp: 7: RPMh has lcx.lvl at 0x30030, levels: 0 16 64 128 192 256 384
+[   47.046802]: adsp: 7: RPMh has lmx.lvl at 0x30040, levels: 0 16 128 192 256 384
+[   47.046833]: adsp: 7: about to ask RPMh, through TCS 0, for lcx.lvl (0x30030) = 0 and lmx.lvl (0x30040) = 0 (level 0: given back)
+[   47.046951]: adsp: 7: RPMh HAS DONE IT after 62 us; the commands' status 0x10101 0x10101, the TCS's 0x1
+[   50.046643]: adsp: 7: the watch is over after 3032 ms; its doorbells heard: GLINK 1, SMP2P 3
+[   50.046692]: adsp: 7: the partition for us and the audio DSP (0 and 2): at 0x80acf000, 0x30000 bytes, of which 0x26c50 free; 8 items
+[   50.046749]: adsp: 7:   items (bytes): 478 (32) 479 (16384) 429 (340) 443 (340) 480 (16384) 606 (32) 613 (32) 611 (4096)
+[   50.046804]: adsp: 7: our item (429) now: SMP2P version 1, features 0x1, from processor 0 to 2, flags 0, 1 of 16 entries: master-kernel = 0;
+[   50.046868]: adsp: 7: the partition's header: hosts 0 and 2, size 0x30000, free from the bottom at +0x93b0, from the top at +0x30000; the table's line size 32
+[   50.046934]: adsp: 7:   +0x20: canary 0xa5a5 item 478 size 32 padding 0/0
+[   50.046962]: adsp: 7:   +0x50: canary 0xa5a5 item 479 size 16384 padding 0/0
+[   50.046992]: adsp: 7:   +0x4060: canary 0xa5a5 item 429 size 344 padding 4/0
+[   50.047022]: adsp: 7:   +0x41c8: canary 0xa5a5 item 443 size 344 padding 4/0
+[   50.047051]: adsp: 7:   +0x4330: canary 0xa5a5 item 480 size 16384 padding 0/0
+[   50.047081]: adsp: 7:   +0x8340: canary 0xa5a5 item 606 size 32 padding 0/0
+[   50.047110]: adsp: 7:   +0x8370: canary 0xa5a5 item 613 size 32 padding 0/0
+[   50.047140]: adsp: 7:   +0x83a0: canary 0xa5a5 item 611 size 4096 padding 0/0
+[   50.047170]: adsp: step 7: done
+[   50.047180]: adsp: step 8: find GLINK's descriptor and the two queues, and read what the audio DSP has put into its own
+[   50.047252]: adsp: 8: our queue: 16384 bytes at 0x80acf060, written to 0, read by the DSP to 0; the DSP's: 16384 bytes at 0x80ad3340, written to 0x8, read by us to 0
+[   50.047319]: adsp: 8:   in the DSP's queue at 0: version 1 0x7 
+[   50.047342]: adsp: step 8: done
+[   50.047352]: adsp: step 9: take up GLINK with the audio DSP: our version, then whatever its messages call for; a thread of ours listens from here on, every millisecond
+[   50.047423]: adsp: glink: > version 1 0x1
+[   50.048608]: adsp: glink: < version 1 0x7
+[   50.048627]: adsp: glink: > version-ack 1 0x1
+[   50.056542]: adsp: doorbell: +9.119 ms: signal 0 of the audio DSP; heard and cleared
+[   50.056583]: adsp: glink: < version-ack 1 0x1
+[   50.056601]: adsp: glink: < open 1 0x7
+[   50.056615]: adsp: glink: the DSP opens "IPCRTR" as its channel 1: acknowledged, and opened from our side as channel 1
+[   50.056662]: adsp: glink: > open-ack 1 0
+[   50.056677]: adsp: glink: > open 1 0x7
+[   50.056691]: adsp: glink: < open 2 0x9
+[   50.056705]: adsp: glink: the DSP opens "pcie_drv" as its channel 2: left unanswered, nobody here speaks it
+[   50.056750]: adsp: glink: < open 3 0x16
+[   50.056764]: adsp: glink: the DSP opens "fastrpcglink-apps-dsp" as its channel 3: acknowledged, and opened from our side as channel 4
+[   50.056819]: adsp: glink: > open-ack 3 0
+[   50.056833]: adsp: glink: > open 4 0x16
+[   50.056847]: adsp: glink: < open 4 0x13
+[   50.056861]: adsp: glink: the DSP opens "LOOPBACK_CTL_LPASS" as its channel 4: left unanswered, nobody here speaks it
+[   50.056910]: adsp: glink: < open 5 0xe
+[   50.056923]: adsp: glink: the DSP opens "apr_audio_svc" as its channel 5: acknowledged, and opened from our side as channel 2
+[   50.056974]: adsp: glink: > open-ack 5 0
+[   50.056988]: adsp: glink: > open 2 0xe
+[   50.057002]: adsp: glink: < open 6 0x13
+[   50.057016]: adsp: glink: the DSP opens "PMIC_RTR_ADSP_APPS" as its channel 6: acknowledged, and opened from our side as channel 3
+[   50.057072]: adsp: glink: > open-ack 6 0
+[   50.057086]: adsp: glink: > open 3 0x13
+[   50.057101]: adsp: glink: < open-ack 1 0
+[   50.057115]: adsp: glink: THE CHANNEL "IPCRTR" IS OPEN both ways (ours 1, the DSP's 1); telling the DSP our intents
+[   50.057162]: adsp: glink: > intent 1 0x1
+[   50.057177]: adsp: glink: > intent 1 0x1
+[   50.057191]: adsp: glink: > intent 1 0x1
+[   50.057205]: adsp: glink: > intent 1 0x1
+[   50.057219]: adsp: glink: > intent 1 0x1
+[   50.057234]: adsp: glink: > intent 1 0x1
+[   50.057267]: adsp: glink: > intent 1 0x1
+[   50.057283]: adsp: glink: > intent 1 0x1
+[   50.057299]: adsp: glink: > intent 1 0x1
+[   50.057326]: adsp: glink: > intent 1 0x1
+[   50.057347]: adsp: glink: < open 7 0x14
+[   50.057361]: adsp: glink: the DSP opens "PMIC_LOGS_ADSP_APPS" as its channel 7: left unanswered, nobody here speaks it
+[   50.057431]: adsp: glink: < open-ack 4 0
+[   50.057445]: adsp: glink: THE CHANNEL "fastrpcglink-apps-dsp" IS OPEN both ways (ours 4, the DSP's 3); telling the DSP our intents
+[   50.057499]: adsp: glink: > intent 4 0x1
+[   50.057513]: adsp: glink: > intent 4 0x1
+[   50.057527]: adsp: glink: > intent 4 0x1
+[   50.057541]: adsp: glink: > intent 4 0x1
+[   50.057555]: adsp: glink: > intent 4 0x1
+[   50.057570]: adsp: glink: > intent 4 0x1
+[   50.057584]: adsp: glink: > intent 4 0x1
+[   50.057598]: adsp: glink: > intent 4 0x1
+[   50.057613]: adsp: glink: > intent 4 0x1
+[   50.057627]: adsp: glink: > intent 4 0x1
+[   50.057641]: adsp: glink: > intent 4 0x1
+[   50.057655]: adsp: glink: > intent 4 0x1
+[   50.057669]: adsp: glink: > intent 4 0x1
+[   50.057684]: adsp: glink: > intent 4 0x1
+[   50.057698]: adsp: glink: > intent 4 0x1
+[   50.057712]: adsp: glink: > intent 4 0x1
+[   50.057736]: adsp: glink: > intent 4 0x1
+[   50.057750]: adsp: glink: > intent 4 0x1
+[   50.057795]: adsp: glink: < open-ack 2 0
+[   50.057809]: adsp: glink: THE CHANNEL "apr_audio_svc" IS OPEN both ways (ours 2, the DSP's 5); telling the DSP our intents
+[   50.057859]: adsp: glink: > intent 2 0x1
+[   50.057874]: adsp: glink: > intent 2 0x1
+[   50.057888]: adsp: glink: > intent 2 0x1
+[   50.057902]: adsp: glink: > intent 2 0x1
+[   50.057916]: adsp: glink: > intent 2 0x1
+[   50.057930]: adsp: glink: > intent 2 0x1
+[   50.057945]: adsp: glink: > intent 2 0x1
+[   50.057959]: adsp: glink: > intent 2 0x1
+[   50.057974]: adsp: glink: > intent 2 0x1
+[   50.057988]: adsp: glink: > intent 2 0x1
+[   50.058401]: adsp: glink: THE CHANNEL "PMIC_RTR_ADSP_APPS" IS OPEN both ways (ours 3, the DSP's 6); telling the DSP our intents
+[   50.058487]: adsp: qrtr: HELLO FROM NODE 5; ours to it: SENT
+[   50.059644]: adsp: doorbell: +12.221 ms: signal 0 of the audio DSP; heard and cleared
+[   50.059717]: adsp: qrtr: a service: 769 (0x301), version 1, instance 0, at node 5 port 11
+[   50.059754]: adsp: qrtr: a service: 66 (0x42), version 1, instance 74, at node 5 port 3
+[   50.059789]: adsp: qrtr: a service: 43 (0x2b), version 2, instance 20, at node 5 port 2
+[   50.059824]: adsp: qrtr: a service: 15 (0xf), version 1, instance 32, at node 5 port 1
+[   50.059859]: adsp: qrtr: a service: 15 (0xf), version 1, instance 33, at node 5 port 9
+[   50.059893]: adsp: qrtr: a service: 15 (0xf), version 1, instance 0, at node 5 port 12
+[   50.059928]: adsp: qrtr: a service: 51 (0x33), version 1, instance 5, at node 5 port 6
+[   50.059962]: adsp: qrtr: a service: 24 (0x18), version 1, instance 1, at node 5 port 8
+[   50.108655]: adsp: 9: 61 ms after our version: versions agreed (features 0x1); the channel "IPCRTR" is OPEN, "apr_audio_svc" OPEN; the DSP also opened "pcie_drv" "LOOPBACK_CTL_LPASS" "PMIC_LOGS_ADSP_APPS" ""
+[   50.108742]: adsp: step 9: done
+[   50.108754]: adsp: step 10: listen to QRTR on the channel: the DSP's hello (answered from the link's thread), and the services it tells of
+[   51.236542]: adsp: 10: after 1 s: HELLO BOTH WAYS; the DSP is node 5 and has told of 8 services; it looked for 0 of ours; QRTR received 9 and sent 1 datagrams
+[   51.236610]: adsp: step 10: done
+[   51.236623]: adsp: step 11: ask the audio DSP's core service over APR whether the audio services are up (again and again, as Android does), then which services it has
+[   51.245564]: adsp: doorbell: +1198.141 ms: signal 0 of the audio DSP; heard and cleared
+[   51.245613]: adsp: apr: < from service 3 of domain 4 (port 0) to 3 of 5 (port 0): opcode 0x1290d, token 1, 4 bytes: 0x1 0 0 0
+[   51.245746]: adsp: 11: THE AUDIO SERVICES ARE UP after 9 ms and 1 questions (the last answer: opcode 0x1290d, 4 bytes, 0x1)
+[   51.255921]: adsp: doorbell: +1208.499 ms: signal 0 of the audio DSP; heard and cleared
+[   51.255972]: adsp: apr: < from service 3 of domain 4 (port 0) to 3 of 5 (port 0): opcode 0x12906, token 2, 80 bytes: 0 0x9 0x3 0x40002
+[   51.257019]: adsp: 11: the services and their versions (opcode 0x12906, 80 bytes): 0 0x9 0x3 0x40002 0x4 0x260000 0x7 0x70002 0x8 0x70000 0x9 0x10000 0xa 0x10000 0xb 0x10000 0xc 0x70000000 0xd 0x10000003
+[   51.257104]: adsp: step 11: done
+[   51.257115]: adsp: THE AUDIO DSP STAYS ON while the system runs, and the link with it
+[   51.257148]: adsp: over after step 11; step 9 took up GLINK
+[   51.257175]: adsp: THE AUDIO DSP IS UP AND LINKED, its audio services up (APR), 4504 ms after the kernel began on it (the root's waited for included): node 5, 8 services; it stays on
+[   51.263986]: adsp: doorbell: +1216.563 ms: signal 0 of the audio DSP; heard and cleared
+[   51.265097]: adsp: battmgr: battery property 0:  1 (1)
+[   51.275265]: adsp: doorbell: +1227.842 ms: signal 0 of the audio DSP; heard and cleared
+[   51.276439]: adsp: battmgr: battery property 1:  1 (1)
+[   51.284423]: adsp: doorbell: +1237.001 ms: signal 0 of the audio DSP; heard and cleared
+[   51.285406]: adsp: battmgr: battery property 2:  1 (1)
+[   51.294732]: adsp: doorbell: +1247.309 ms: signal 0 of the audio DSP; heard and cleared
+[   51.295547]: adsp: battmgr: battery property 3:  3 (3)
+[   51.303903]: adsp: doorbell: +1256.481 ms: signal 0 of the audio DSP; heard and cleared
+[   51.305082]: adsp: doorbell: +1257.659 ms: signal 0 of the audio DSP; heard and cleared
+[   51.305689]: adsp: battmgr: battery property 4:  5400 (5400)
+[   51.314240]: adsp: doorbell: +1266.817 ms: signal 0 of the audio DSP; heard and cleared
+[   51.314769]: adsp: battmgr: battery property 5:  99 (99)
+[   51.324303]: adsp: doorbell: +1276.880 ms: signal 0 of the audio DSP; heard and cleared
+[   51.324736]: adsp: battmgr: battery property 6:  3904000 (3904000)
+[   51.333344]: adsp: doorbell: +1285.921 ms: signal 0 of the audio DSP; heard and cleared
+[   51.333820]: adsp: battmgr: battery property 7:  3926854 (3926854)
+[   51.343642]: adsp: doorbell: +1296.219 ms: signal 0 of the audio DSP; heard and cleared
+[   51.344027]: adsp: battmgr: battery property 8:  4450000 (4450000)
+[   51.352792]: adsp: doorbell: +1305.369 ms: signal 0 of the audio DSP; heard and cleared
+[   51.353098]: adsp: battmgr: battery property 9:  81788 (81788)
+[   51.361942]: adsp: doorbell: +1314.520 ms: signal 0 of the audio DSP; heard and cleared
+[   51.362166]: adsp: battmgr: battery property 10:  5850000 (5850000)
+[   51.373373]: adsp: doorbell: +1325.951 ms: signal 0 of the audio DSP; heard and cleared
+[   51.374507]: adsp: battmgr: battery property 11:  6000000 (6000000)
+[   51.381375]: adsp: doorbell: +1333.953 ms: signal 0 of the audio DSP; heard and cleared
+[   51.382456]: adsp: battmgr: battery property 12:  5850000 (5850000)
+[   51.392641]: adsp: doorbell: +1345.219 ms: signal 0 of the audio DSP; heard and cleared
+[   51.393771]: adsp: battmgr: battery property 13:  3500 (3500)
+[   51.401804]: adsp: doorbell: +1354.382 ms: signal 0 of the audio DSP; heard and cleared
+[   51.402779]: adsp: battmgr: battery property 14:  3 (3)
+[   51.411844]: adsp: battmgr: battery property 15:  245916000 (245916000)
+[   51.421940]: adsp: battmgr: battery property 16:  11 (11)
+[   51.429881]: adsp: battmgr: battery property 17:  4520000 (4520000)
+[   51.441223]: adsp: battmgr: battery property 18:  4554000 (4554000)
+[   51.450279]: adsp: battmgr: battery property 19: NO ANSWER 0 (0)
+[   51.460486]: adsp: battmgr: battery property 20:  0 (0)
+[   51.470692]: adsp: battmgr: battery property 21:  0 (0)
+[   51.478632]: adsp: battmgr: battery property 22:  0 (0)
+[   51.489968]: adsp: battmgr: battery property 23:  0 (0)
+[   51.499041]: adsp: battmgr: battery property 24:  0 (0)
+[   51.509244]: adsp: battmgr: battery property 25:  0 (0)
+[   51.518075]: adsp: battmgr: battery property 26:  0 (0)
+[   51.527154]: adsp: battmgr: battery property 27: NO ANSWER 0 (0)
+[   51.537358]: adsp: battmgr: battery property 28: NO ANSWER 0 (0)
+[   51.547445]: adsp: battmgr: battery property 29: NO ANSWER 0 (0)
+[   51.557575]: adsp: battmgr: battery property 30: NO ANSWER 0 (0)
+[   51.566657]: adsp: battmgr: battery property 31: NO ANSWER 0 (0)
+[   51.576868]: adsp: battmgr: USB property 0:  1 (1)
+[   51.588207]: adsp: battmgr: USB property 1:  5055000 (5055000)
+[   51.596044]: adsp: battmgr: USB property 2:  5000000 (5000000)
+[   51.608402]: adsp: battmgr: USB property 3:  500000 (500000)
+[   51.617365]: adsp: battmgr: USB property 4:  500000 (500000)
+[   51.626446]: adsp: battmgr: USB property 5:  500000 (500000)
+[   51.636653]: adsp: battmgr: USB property 6:  1 (1)
+[   51.645719]: adsp: battmgr: USB property 7:  1 (1)
+[   51.655912]: adsp: battmgr: USB property 8:  0 (0)
+[   51.664974]: adsp: battmgr: USB property 9:  0 (0)
+[   51.676300]: adsp: battmgr: USB property 10:  3200 (3200)
+[   51.687629]: adsp: battmgr: USB property 11:  1 (1)
+[   51.824950]: notify clients '3758244096'
+[   51.824990]: HakiosBattery: the battery's power source is up: 54%, charging
+[   51.825029]: adsp: battmgr: the DSP says: capacity 5400 (hundredths of a percent), status 1, present 1, 3912646 uV, 79346 uA, temperature 3500 (hundredths of a degree), charge 2459160 uAh, USB online 1 (type 1, 5053000 uV, 500000 uA)
+[   51.825127]: adsp: battmgr: full charge 4554000 uAh, as designed 4520000 uAh, 11 cycles
+[   56.788190]: thermal: hottest sensor 41.8 C
+[   62.288710]: notify clients '3758244096'
+[   62.288722]: adsp: battmgr: the DSP says: capacity 5400 (hundredths of a percent), status 1, present 1, 3930942 uV, -113832 uA, temperature 3500 (hundredths of a degree), charge 2459160 uAh, USB online 1 (type 1, 5055000 uV, 500000 uA)
+[   66.796488]: thermal: hottest sensor 42.1 C
+[   71.128139]: memory: free 7816, files 0, programs 0, wired 113 (0 surfaces 0, ramfs 0), compressor 0 (holding 0) MB; available 7816, kills below 627 (the idle) and 313 (anybody)
+[   72.733391]: notify clients '3758244096'
+[   72.733406]: adsp: battmgr: the DSP says: capacity 5400 (hundredths of a percent), status 1, present 1, 3925492 uV, -61646 uA, temperature 3500 (hundredths of a degree), charge 2459160 uAh, USB online 1 (type 1, 5054000 uV, 500000 uA)
+[   76.802714]: thermal: hottest sensor 42.5 C
+[   81.162952]: adsp: 11: the run is about to end: the audio DSP is asked to stop, then TrustZone to shut it down
+[   81.164139]: adsp: link: down; GLINK said 348 and heard 452 messages, QRTR sent 1 and received 9 datagrams, APR 2 and 2 packets; its doorbells heard: GLINK 159, SMP2P 3
+[   81.164232]: adsp: 11: about to ask the DSP to stop: bit 0 of our entry "master-kernel" at 0x80ad3094, and its SMP2P doorbell
+[   81.205116]: adsp: 11: THE AUDIO DSP ACKNOWLEDGES THE STOP after 40.821 ms; its entry says 0x10e
+[   81.205157]: adsp: 11: about to ask TrustZone to shut the audio DSP down: smc 0x42000206, arguments 0x1, 0, 0
+[   81.236206]: adsp: 11: TrustZone returns 0, answer 0
+[   81.236228]: adsp: 11: THE AUDIO DSP IS SHUT DOWN
+[   81.236248]: adsp: 11: about to tell the always-on processor "{class: image, res: load_state, name: adsp, val: off}"
+[   81.236441]: adsp: 11: the always-on processor has taken it
+[   81.236470]: adsp: the audio DSP is off: it had been up and linked (node 5, 8 services; audio services up), it stopped when asked, and TrustZone has shut it down
+
+== END OF LOG ==

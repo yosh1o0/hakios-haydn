@@ -9,7 +9,7 @@
 
 	// Nothing yet: a feature is listed once its driver has been seen to work on this board
 	// (Documentation/porting.md goes through them in the order to try).
-	features = "touch-ft3658u", "buttons-pmic", "torch-pm8350c", "cpufreq-epss", "ddr-rpmh", "adsp", "display-scan";
+	features = "touch-ft3658u", "buttons-pmic", "torch-pm8350c", "cpufreq-epss", "ddr-rpmh", "adsp", "display-scan", "gpu-a660";
 
 	// Holding the processors back when hot (Documentation/thermal.md): floors as on the other
 	// SM8350-class phones; thermal=1 only looks, nothing is written.
@@ -81,6 +81,27 @@
 	// The microphones' codec, for the feature "mic-wcd938x": its reset pin is from the tree.
 	mic {
 		codec-reset = <88>;
+	};
+
+	// Adreno 660 (SM8350): chipid/highest-bank-bit/pwrlevels from Android DT 2026-12-19
+	// (bin 0: 840 MHz top, freq_table 840..315; levels qcom,level). prim-fifo/uche from
+	// Linux a660 catalog; gmem/hang/fuse offsets unverified on SM8350 (speed fuse
+	// QFPROM 0x17b bits 7:5 per Linux patch; driver reads byte at speed-fuse).
+	gpu {
+		model = "Adreno 660";
+		chip-id = <0x06060001>;
+		firmware = "fw-gpu";
+		gmem-kb = <3072>;
+		primitive-fifo = <0x00300200>;
+		hang-cycles = <0x3ffff>;
+		uche-cmdq-config = <0x66906>;
+		speed-fuse = <0x17b>;
+		gaming-fuse = <0x1ed>;
+		highest-bank-bit = <16>;
+		gcc-debug-gpucc = <0x13c>;
+		speeds-khz = <315000 491000 608000 738000 840000>;
+		speed-levels = <64 144 224 320 416>;
+		default-speed = <5>;
 	};
 
 	loader {

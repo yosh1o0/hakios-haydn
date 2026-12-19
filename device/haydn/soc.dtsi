@@ -69,6 +69,20 @@
 		camera-stream = <0x800 0x440>;  // for "camera-sm7325": the IFEs' (the iommus of msm_cam_smmu_ife)
 	};
 
+	// The GPU (Adreno 660): kgsl-3d0/gmu/gpucc/kgsl-smmu regs from Android DT 2026-12-19
+	// (gmu reg 0x3d6a000, pdc 0xb290000; rscc 0x3de0000). cx-misc template value, unverified.
+	adreno {
+		gpu = <0x03d00000>;
+		gmu = <0x03d6a000>;
+		gpucc = <0x03d90000>;
+		cx-misc = <0x03d9e000>;
+		rscc = <0x03de0000>;
+		smmu = <0x03da0000>;
+		pdc = <0x0b290000>;
+		qfprom = <0x00780000>;
+		tsens = <0x0c265000>;
+	};
+
 	// Temperature, for a board's thermal { }.
 	thermal {
 		tsens = <0x0c263000 0x0c265000>; // the TSENS controllers (at most eight), reg "tsens_tm_physical"
