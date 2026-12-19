@@ -9,7 +9,7 @@
 
 	// Nothing yet: a feature is listed once its driver has been seen to work on this board
 	// (Documentation/porting.md goes through them in the order to try).
-	features = "touch-ft3658u", "buttons-pmic", "torch-pm8350c", "cpufreq-epss", "ddr-rpmh", "adsp";
+	features = "touch-ft3658u", "buttons-pmic", "torch-pm8350c", "cpufreq-epss", "ddr-rpmh", "adsp", "display-scan";
 
 	// Holding the processors back when hot (Documentation/thermal.md): floors as on the other
 	// SM8350-class phones; thermal=1 only looks, nothing is written.

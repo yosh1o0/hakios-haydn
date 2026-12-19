@@ -26,6 +26,9 @@ Verified working on hardware (seen in logs / on device):
 - [x] Backlight (DCS): panel brightness command delivered, restored on exit
 - [x] ADSP + battery: ADSP firmware loaded (TrustZone accepts signature), GLINK/QRTR/APR
       up, battmgr reads 49 %, 3.90 V, 32 °C, USB online — matches Android
+- [x] Display scan (`display-scan`, `fb_scan=1`): panel readout counters live —
+      a refresh every 16482 µs, read out in 8600 µs; frames go to the panel
+      between its readouts (before: "no readout counters on this board")
 
 Not yet / known gaps:
 
@@ -34,8 +37,11 @@ Not yet / known gaps:
 - [ ] Touch over GENI SPI: writing GENI_FORCE_DEFAULT / serial clock resets the phone
       (suspected CX power domain not voted); GPIO bitbang SPI at 6 MHz works instead
 - [ ] Power button press not yet verified
-- [ ] Speaker / mic / sensors / wifi / bt / camera / modem: not started
-      (ADSP now unlocks the audio + sensors line)
+- [ ] Speaker: dual Cirrus CS35L41 (I2C 0x40/0x41 on qupv3 se0) — the tree only
+      has an AW88261 speaker driver, so this needs a new CS35L41 driver
+- [ ] Sensors (SSC on ADSP): FastRPC attach to the sensors' domain REFUSED
+      (-2147482112) on every attempt; no service 400 — not a timing issue
+- [ ] Mic / wifi / bt / camera / modem: not started
 
 ## Bugs found & fixed along the way (patches committed in [`patches/`](patches/README.md); not yet sent upstream as PRs)
 

@@ -14,3 +14,4 @@ RAM-boot logs from 2026-12-19 (no partition flashed; log returned via the
 | [2026-12-19-smp44-8cores-cpufreq.log](2026-12-19-smp44-8cores-cpufreq.log) | 8 cores up; cpufreq 1804/2419/2841 MHz; thermal armed / 8 核全起、三组频率拉顶 |
 | [2026-12-19-ddr46-backlight.log](2026-12-19-ddr46-backlight.log) | DDR bandwidth vote + backlight DCS brightness / DDR 投票、背光 |
 | [2026-12-19-adsp51-battery.log](2026-12-19-adsp51-battery.log) | ADSP up, battmgr 49 % / 3.90 V / 32 °C matching Android / ADSP 电池读数 |
+| [2026-12-19-display54-panel-scan.log](2026-12-19-display54-panel-scan.log) | display-scan: panel refresh every 16482 µs, readout 8600 µs / 显示扫描通 |

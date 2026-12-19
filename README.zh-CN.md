@@ -25,6 +25,9 @@
 - [x] 背光（DCS）：面板亮度命令送达，退出时自动恢复
 - [x] ADSP + 电池：ADSP 固件加载成功（TrustZone 接受签名），GLINK/QRTR/APR
       起来，battmgr 读数 49 %、3.90 V、32 °C、USB 在线 —— 与安卓对得上
+- [x] 显示扫描（`display-scan`，`fb_scan=1`）：面板 readout 计数器通了 ——
+      每 16482 µs 刷新一次、读出 8600 µs，帧在两次读出之间送面板
+      （之前是 "no readout counters on this board"）
 
 未通 / 已知缺口：
 
@@ -33,8 +36,11 @@
 - [ ] GENI SPI 触摸：写 GENI_FORCE_DEFAULT / 串行时钟会让手机重置
       （疑似 CX 电源域没投票）；改用 GPIO bitbang SPI 6 MHz 可用
 - [ ] 电源键按下还没验证
-- [ ] 扬声器 / 麦克风 / 传感器 / wifi / 蓝牙 / 相机 / 基带：未开始
-      （ADSP 已解锁音频 + 传感器这条线）
+- [ ] 扬声器：双 Cirrus CS35L41（I2C 0x40/0x41，qupv3 se0）—— 树里只有
+      AW88261 扬声器驱动，需要新写 CS35L41 驱动
+- [ ] 传感器（ADSP 上的 SSC）：FastRPC attach 到 sensors domain 每次都被
+      REFUSED（-2147482112），无 service 400 —— 不是时序问题
+- [ ] 麦克风 / wifi / 蓝牙 / 相机 / 基带：未开始
 
 ## 沿途发现并修掉的 bug（patch 已提交到本仓库 [`patches/`](patches/README.md)，尚未向上游提 PR）
 
