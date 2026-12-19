@@ -37,7 +37,7 @@ Not yet / known gaps:
 - [ ] Speaker / mic / sensors / wifi / bt / camera / modem: not started
       (ADSP now unlocks the audio + sensors line)
 
-## Bugs found & fixed along the way (patches in [`patches/`](patches/README.md), not yet submitted upstream)
+## Bugs found & fixed along the way (patches committed in [`patches/`](patches/README.md); not yet sent upstream as PRs)
 
 1. **recount zone overflow (kernel panic)** — `osfmk/kern/recount.c`:
    `_recount_cpu_kind_count` used `popcount(cpu_kind_bits)`. With a single
@@ -82,7 +82,7 @@ Not yet / known gaps:
    the actual segment span (0x87300000 + 0x3900000), not the DT reserved-region
    base.
 
-Local diff so far: 11 files in hakios-xnu-kernel (+476/−55) plus the 1-file
+Committed diff so far: 11 files in hakios-xnu-kernel (+476/−55) plus the 1-file
 recount fix in the xnu tree. haydn `board.dts`/`soc.dtsi` are gitignored upstream; copies are in [`device/haydn/`](device/haydn/).
 
 ## Next
@@ -90,13 +90,13 @@ recount fix in the xnu tree. haydn `board.dts`/`soc.dtsi` are gitignored upstrea
 - Speaker (check amp model), mic, sensors over ADSP
 - Power-button verification
 - GENI SPI / CX power domain (optional; bitbang works)
-- Package the fixes above as upstreamable patches / device repo
+- Send the committed patches above upstream as PRs / device repo
 
 Happy to split any of these into PRs if wanted.
 
 ## Files in this repo
 
-- [`patches/`](patches/README.md) — the two local patches (xnu recount fix;
+- [`patches/`](patches/README.md) — the two committed patches (xnu recount fix;
   hakios-xnu-kernel haydn bring-up, 11 files)
 - [`device/haydn/`](device/haydn/) — `board.dts`, `soc.dtsi`, device README
   (gitignored upstream, copied here)

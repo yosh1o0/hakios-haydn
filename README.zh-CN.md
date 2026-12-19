@@ -36,7 +36,7 @@
 - [ ] 扬声器 / 麦克风 / 传感器 / wifi / 蓝牙 / 相机 / 基带：未开始
       （ADSP 已解锁音频 + 传感器这条线）
 
-## 沿途发现并修掉的 bug（patch 在本地，尚未提交）
+## 沿途发现并修掉的 bug（patch 已提交到本仓库 [`patches/`](patches/README.md)，尚未向上游提 PR）
 
 1. **recount zone 越界（内核 panic）** — `osfmk/kern/recount.c`：
    `_recount_cpu_kind_count` 用了 `popcount(cpu_kind_bits)`。单效率核拓扑下
@@ -76,7 +76,7 @@
    表尾。放宽为 offset ≥ 表尾且表尾 + hash 长度 = 文件大小。另外：ADSP 内存
    base 必须覆盖实际段跨度（0x87300000 + 0x3900000），不能用 DT 预留区的 base。
 
-目前本地 diff：hakios-xnu-kernel 11 个文件（+476/−55），加上 xnu 树里 1 个文件
+目前已提交的 diff：hakios-xnu-kernel 11 个文件（+476/−55），加上 xnu 树里 1 个文件
 的 recount 修复。haydn 的 `board.dts`/`soc.dtsi` 在上游被 gitignore，副本在 [`device/haydn/`](device/haydn/)。
 
 ## 下一步
@@ -84,13 +84,13 @@
 - 扬声器（先核功放型号）、麦克风、ADSP 上的传感器
 - 电源键验证
 - GENI SPI / CX 电源域（可选；bitbang 已可用）
-- 把上面的修复打包成可上游的 patch / 设备仓库
+- 把上面已提交的 patch 向上游提 PR / 设备仓库
 
 如有需要，乐意把其中任何一项拆成 PR。
 
 ## 本仓库文件
 
-- [`patches/`](patches/README.md) — 两份本地补丁（xnu recount 修复；
+- [`patches/`](patches/README.md) — 两份已提交的补丁（xnu recount 修复；
   hakios-xnu-kernel haydn bring-up，11 个文件）
 - [`device/haydn/`](device/haydn/) — `board.dts`、`soc.dtsi`、设备 README
   （上游被 gitignore，复制到这里）

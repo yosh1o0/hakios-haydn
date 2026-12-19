@@ -1,7 +1,8 @@
 # Patches / 补丁
 
-Local, not-yet-submitted fixes from the 2026-12-19 haydn bring-up.
-本地补丁，尚未提交上游（2026-12-19 haydn bring-up）。
+Fixes from the 2026-12-19 haydn bring-up, committed in this repository
+(not yet sent upstream as PRs).
+2026-12-19 haydn bring-up 的修复，patch 已提交到本仓库（尚未向上游提 PR）。
 
 | Patch | Applies to / 适用于 | What / 内容 |
 | --- | --- | --- |
