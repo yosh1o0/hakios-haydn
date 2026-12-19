@@ -1,5 +1,7 @@
 # Redmi K40 Pro+ (haydn, SM8350) bring-up progress — 2026-12-19
 
+**English** | [简体中文](README.zh-CN.md)
+
 Device: Redmi K40 Pro+ (`haydn`, Snapdragon 888 / SM8350), bootloader unlocked.
 Method: RAM-boot only via fastboot (`loader_return_after`), **no partition flashed**
 (logdump partition is cleared/written for log return, with backup). Phone returns
